@@ -1,0 +1,1742 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard | MC Chelsea</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background: #0a0a0a;
+            color: #fafafa;
+        }
+        
+        h1, h2, h3, h4, h5, h6 {
+            font-family: 'Space Grotesk', sans-serif;
+        }
+        
+        .glass-panel {
+            background: rgba(255, 255, 255, 0.03);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        .admin-sidebar {
+            background: linear-gradient(180deg, #1a1a1a 0%, #0f0f0f 100%);
+        }
+        
+        .switch-toggle {
+            position: relative;
+            width: 48px;
+            height: 24px;
+            background: #333;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: background 0.3s;
+        }
+        
+        .switch-toggle.active {
+            background: #FF006E;
+        }
+        
+        .switch-toggle::after {
+            content: '';
+            position: absolute;
+            top: 2px;
+            left: 2px;
+            width: 20px;
+            height: 20px;
+            background: white;
+            border-radius: 50%;
+            transition: transform 0.3s;
+        }
+        
+        .switch-toggle.active::after {
+            transform: translateX(24px);
+        }
+        
+        .nav-btn.active {
+            background: rgba(255, 255, 255, 0.1);
+            color: white;
+        }
+        
+        .tab-content {
+            display: none;
+        }
+        
+        .tab-content.active {
+            display: block;
+            animation: fadeIn 0.3s ease-out;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .editable-field {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            padding: 0.5rem;
+            border-radius: 0.5rem;
+            width: 100%;
+            color: white;
+            transition: all 0.2s;
+        }
+        
+        .editable-field:focus {
+            outline: none;
+            border-color: #FF006E;
+            background: rgba(255, 255, 255, 0.08);
+        }
+        
+        textarea.editable-field {
+            min-height: 100px;
+            resize: vertical;
+        }
+        
+        /* Media grid styles */
+        .media-admin-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+            gap: 1rem;
+        }
+        
+        .media-admin-item {
+            position: relative;
+            border-radius: 0.75rem;
+            overflow: hidden;
+            background: rgba(255,255,255,0.05);
+            border: 1px solid rgba(255,255,255,0.1);
+        }
+        
+        .media-admin-item img, .media-admin-item video {
+            width: 100%;
+            height: 180px;
+            object-fit: cover;
+        }
+        
+        .media-admin-overlay {
+            position: absolute;
+            inset: 0;
+            background: rgba(0,0,0,0.7);
+            opacity: 0;
+            transition: opacity 0.3s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+        }
+        
+        .media-admin-item:hover .media-admin-overlay {
+            opacity: 1;
+        }
+        
+        .featured-badge {
+            position: absolute;
+            top: 0.5rem;
+            left: 0.5rem;
+            background: #FF006E;
+            color: white;
+            padding: 0.25rem 0.5rem;
+            border-radius: 0.25rem;
+            font-size: 0.75rem;
+            font-weight: 600;
+        }
+        
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        
+        ::-webkit-scrollbar-track {
+            background: #0a0a0a;
+        }
+        
+        ::-webkit-scrollbar-thumb {
+            background: #333;
+            border-radius: 4px;
+        }
+        
+        ::-webkit-scrollbar-thumb:hover {
+            background: #FF006E;
+        }
+        
+        .hidden {
+            display: none !important;
+        }
+    </style>
+</head>
+<body class="antialiased h-screen overflow-hidden">
+    <div class="flex h-full">
+        <!-- Sidebar -->
+        <aside class="w-64 admin-sidebar border-r border-white/10 flex flex-col">
+            <div class="p-6 border-b border-white/10">
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-lg bg-gradient-to-br from-pink-500 to-purple-600 flex items-center justify-center">
+                        <i data-lucide="settings" class="w-5 h-5 text-white"></i>
+                    </div>
+                    <div>
+                        <div class="font-bold">Admin Panel</div>
+                        <div class="text-xs text-gray-500">MC Chelsea CMS</div>
+                    </div>
+                </div>
+            </div>
+            
+            <nav class="flex-1 p-4 space-y-2">
+                <button onclick="switchTab('dashboard')" class="nav-btn active w-full flex items-center gap-3 px-4 py-3 rounded-xl text-gray-400 hover:text-white transition-all" data-tab="dashboard">
+                    <i data-lucide="layout-dashboard" class="w-5 h-5"></i>
+                    <span>Dashboard</span>
+                </button>
+                <button onclick="switchTab('bookings')" class="nav-btn w-full flex items-center gap-3 px-4 py-3 rounded-xl text-gray-400 hover:text-white transition-all" data-tab="bookings">
+                    <i data-lucide="calendar" class="w-5 h-5"></i>
+                    <span>Bookings</span>
+                    <span id="pending-badge" class="ml-auto bg-pink-600 text-xs px-2 py-1 rounded-full hidden">0</span>
+                </button>
+                <button onclick="switchTab('media')" class="nav-btn w-full flex items-center gap-3 px-4 py-3 rounded-xl text-gray-400 hover:text-white transition-all" data-tab="media">
+                    <i data-lucide="image" class="w-5 h-5"></i>
+                    <span>Media Gallery</span>
+                </button>
+                <button onclick="switchTab('content')" class="nav-btn w-full flex items-center gap-3 px-4 py-3 rounded-xl text-gray-400 hover:text-white transition-all" data-tab="content">
+                    <i data-lucide="file-text" class="w-5 h-5"></i>
+                    <span>Content Editor</span>
+                </button>
+                <button onclick="switchTab('services')" class="nav-btn w-full flex items-center gap-3 px-4 py-3 rounded-xl text-gray-400 hover:text-white transition-all" data-tab="services">
+                    <i data-lucide="briefcase" class="w-5 h-5"></i>
+                    <span>Services</span>
+                </button>
+                <button onclick="switchTab('testimonials')" class="nav-btn w-full flex items-center gap-3 px-4 py-3 rounded-xl text-gray-400 hover:text-white transition-all" data-tab="testimonials">
+                    <i data-lucide="message-square" class="w-5 h-5"></i>
+                    <span>Testimonials</span>
+                </button>
+                <button onclick="switchTab('settings')" class="nav-btn w-full flex items-center gap-3 px-4 py-3 rounded-xl text-gray-400 hover:text-white transition-all" data-tab="settings">
+                    <i data-lucide="sliders" class="w-5 h-5"></i>
+                    <span>Settings</span>
+                </button>
+            </nav>
+            
+            <div class="p-4 border-t border-white/10 space-y-2">
+                <a href="index.html" target="_blank" class="w-full flex items-center gap-3 px-4 py-3 rounded-xl text-gray-400 hover:text-white hover:bg-white/5 transition-all">
+                    <i data-lucide="external-link" class="w-5 h-5"></i>
+                    <span>View Website</span>
+                </a>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="flex-1 overflow-auto bg-[#0a0a0a] p-8">
+            
+            <!-- Dashboard Tab -->
+            <div id="tab-dashboard" class="tab-content active">
+                <div class="flex justify-between items-center mb-8">
+                    <div>
+                        <h1 class="text-3xl font-bold mb-2">Dashboard</h1>
+                        <p class="text-gray-400">Overview of your booking system</p>
+                    </div>
+                    <button onclick="refreshAll()" class="px-4 py-2 glass-panel rounded-lg hover:bg-white/10 transition-colors flex items-center gap-2">
+                        <i data-lucide="refresh-cw" class="w-4 h-4"></i>
+                        Refresh
+                    </button>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-4 gap-6 mb-8">
+                    <div class="glass-panel p-6 rounded-2xl border border-white/10">
+                        <div class="flex justify-between items-start mb-4">
+                            <div class="text-gray-400 text-sm">Total Bookings</div>
+                            <div class="w-8 h-8 rounded-lg bg-pink-500/20 flex items-center justify-center">
+                                <i data-lucide="calendar" class="w-4 h-4 text-pink-500"></i>
+                            </div>
+                        </div>
+                        <div class="text-3xl font-bold mb-1" id="dash-total-bookings">0</div>
+                        <div class="text-sm text-green-400">+12% this month</div>
+                    </div>
+                    
+                    <div class="glass-panel p-6 rounded-2xl border border-white/10">
+                        <div class="flex justify-between items-start mb-4">
+                            <div class="text-gray-400 text-sm">Media Items</div>
+                            <div class="w-8 h-8 rounded-lg bg-purple-500/20 flex items-center justify-center">
+                                <i data-lucide="image" class="w-4 h-4 text-purple-500"></i>
+                            </div>
+                        </div>
+                        <div class="text-3xl font-bold mb-1" id="dash-media-count">0</div>
+                        <div class="text-sm text-gray-400">Photos & Videos</div>
+                    </div>
+                    
+                    <div class="glass-panel p-6 rounded-2xl border border-white/10">
+                        <div class="flex justify-between items-start mb-4">
+                            <div class="text-gray-400 text-sm">Pending Requests</div>
+                            <div class="w-8 h-8 rounded-lg bg-yellow-500/20 flex items-center justify-center">
+                                <i data-lucide="clock" class="w-4 h-4 text-yellow-500"></i>
+                            </div>
+                        </div>
+                        <div class="text-3xl font-bold mb-1" id="dash-pending">0</div>
+                        <div class="text-sm text-gray-400">Awaiting response</div>
+                    </div>
+                    
+                    <div class="glass-panel p-6 rounded-2xl border border-white/10">
+                        <div class="flex justify-between items-start mb-4">
+                            <div class="text-gray-400 text-sm">Site Status</div>
+                            <div class="w-8 h-8 rounded-lg bg-blue-500/20 flex items-center justify-center">
+                                <i data-lucide="activity" class="w-4 h-4 text-blue-500"></i>
+                            </div>
+                        </div>
+                        <div class="text-3xl font-bold mb-1 text-green-400" id="dash-status">Live</div>
+                        <div class="text-sm text-gray-400" id="dash-views">0 views today</div>
+                    </div>
+                </div>
+
+                <div class="glass-panel rounded-2xl border border-white/10 overflow-hidden">
+                    <div class="p-6 border-b border-white/10 flex justify-between items-center">
+                        <h3 class="text-xl font-bold">Recent Bookings</h3>
+                        <button onclick="switchTab('bookings')" class="text-pink-500 text-sm hover:underline">View All</button>
+                    </div>
+                    <div class="overflow-x-auto">
+                        <table class="w-full">
+                            <thead class="bg-white/5 text-left text-sm text-gray-400">
+                                <tr>
+                                    <th class="p-4 font-medium">Client</th>
+                                    <th class="p-4 font-medium">Event</th>
+                                    <th class="p-4 font-medium">Date</th>
+                                    <th class="p-4 font-medium">Status</th>
+                                    <th class="p-4 font-medium">Amount</th>
+                                </tr>
+                            </thead>
+                            <tbody id="recent-bookings-body" class="text-sm">
+                                <tr><td colspan="5" class="p-8 text-center text-gray-500">Loading...</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Bookings Tab -->
+            <div id="tab-bookings" class="tab-content">
+                <div class="flex justify-between items-center mb-8">
+                    <h1 class="text-3xl font-bold">All Bookings</h1>
+                    <div class="flex gap-3">
+                        <select id="booking-filter" onchange="filterBookings()" class="px-4 py-2 bg-white/5 border border-white/10 rounded-lg text-sm focus:outline-none focus:border-pink-500 text-white">
+                            <option value="all">All Status</option>
+                            <option value="pending">Pending</option>
+                            <option value="confirmed">Confirmed</option>
+                            <option value="completed">Completed</option>
+                            <option value="cancelled">Cancelled</option>
+                        </select>
+                    </div>
+                </div>
+                
+                <div class="space-y-4" id="bookings-list">
+                    <div class="text-center text-gray-500 py-12">Loading bookings...</div>
+                </div>
+            </div>
+
+            <!-- Media Gallery Tab -->
+            <div id="tab-media" class="tab-content">
+                <div class="flex justify-between items-center mb-8">
+                    <div>
+                        <h1 class="text-3xl font-bold mb-2">Media Gallery</h1>
+                        <p class="text-gray-400">Manage photos and videos for your portfolio</p>
+                    </div>
+                    <button onclick="addNewMedia()" class="px-6 py-3 bg-gradient-to-r from-pink-600 to-purple-600 rounded-lg font-semibold hover:shadow-lg transition-all flex items-center gap-2">
+                        <i data-lucide="plus" class="w-4 h-4"></i>
+                        Add Media
+                    </button>
+                </div>
+
+                <!-- Filter Tabs -->
+                <div class="flex gap-2 mb-6">
+                    <button onclick="filterMedia('all')" class="media-filter active px-4 py-2 rounded-lg bg-white/10 text-sm font-medium" data-filter="all">All</button>
+                    <button onclick="filterMedia('photo')" class="media-filter px-4 py-2 rounded-lg bg-white/5 text-gray-400 text-sm font-medium hover:bg-white/10" data-filter="photo">Photos</button>
+                    <button onclick="filterMedia('video')" class="media-filter px-4 py-2 rounded-lg bg-white/5 text-gray-400 text-sm font-medium hover:bg-white/10" data-filter="video">Videos</button>
+                    <button onclick="filterMedia('featured')" class="media-filter px-4 py-2 rounded-lg bg-white/5 text-gray-400 text-sm font-medium hover:bg-white/10" data-filter="featured">Featured</button>
+                </div>
+
+                <div class="media-admin-grid" id="media-admin-grid">
+                    <div class="text-center text-gray-500 col-span-full py-12">Loading media...</div>
+                </div>
+            </div>
+
+            <!-- Content Editor Tab -->
+            <div id="tab-content" class="tab-content">
+                <div class="flex justify-between items-center mb-8">
+                    <h1 class="text-3xl font-bold">Content Editor</h1>
+                    <button onclick="saveContentChanges()" class="px-6 py-3 bg-gradient-to-r from-pink-600 to-purple-600 rounded-lg font-semibold hover:shadow-lg transition-all flex items-center gap-2">
+                        <i data-lucide="save" class="w-4 h-4"></i>
+                        Save Changes
+                    </button>
+                </div>
+
+                <div class="space-y-8 max-w-4xl">
+                    <div class="glass-panel p-6 rounded-2xl border border-white/10">
+                        <h3 class="text-lg font-bold mb-4 flex items-center gap-2">
+                            <i data-lucide="image" class="w-5 h-5 text-pink-500"></i>
+                            Hero Section
+                        </h3>
+                        <div class="space-y-4">
+                            <div>
+                                <label class="block text-sm text-gray-400 mb-2">Hero Title (use \n for line break)</label>
+                                <textarea id="edit-hero-title" class="editable-field" rows="2"></textarea>
+                            </div>
+                            <div>
+                                <label class="block text-sm text-gray-400 mb-2">Hero Subtitle</label>
+                                <textarea id="edit-hero-subtitle" class="editable-field" rows="3"></textarea>
+                            </div>
+                            <div>
+                                <label class="block text-sm text-gray-400 mb-2">Hero Image URL</label>
+                                <input type="text" id="edit-hero-image" class="editable-field">
+                            </div>
+                            <div>
+                                <label class="block text-sm text-gray-400 mb-2">CTA Primary Button</label>
+                                <input type="text" id="edit-cta-primary" class="editable-field">
+                            </div>
+                            <div>
+                                <label class="block text-sm text-gray-400 mb-2">CTA Secondary Button</label>
+                                <input type="text" id="edit-cta-secondary" class="editable-field">
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="glass-panel p-6 rounded-2xl border border-white/10">
+                        <h3 class="text-lg font-bold mb-4 flex items-center gap-2">
+                            <i data-lucide="briefcase" class="w-5 h-5 text-purple-500"></i>
+                            Gallery Section
+                        </h3>
+                        <div class="space-y-4">
+                            <div>
+                                <label class="block text-sm text-gray-400 mb-2">Gallery Title (HTML allowed)</label>
+                                <input type="text" id="edit-gallery-title" class="editable-field">
+                            </div>
+                            <div>
+                                <label class="block text-sm text-gray-400 mb-2">Gallery Subtitle</label>
+                                <textarea id="edit-gallery-subtitle" class="editable-field"></textarea>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="glass-panel p-6 rounded-2xl border border-white/10">
+                        <h3 class="text-lg font-bold mb-4 flex items-center gap-2">
+                            <i data-lucide="briefcase" class="w-5 h-5 text-purple-500"></i>
+                            Services Section
+                        </h3>
+                        <div class="space-y-4">
+                            <div>
+                                <label class="block text-sm text-gray-400 mb-2">Section Title (HTML allowed)</label>
+                                <input type="text" id="edit-services-title" class="editable-field">
+                            </div>
+                            <div>
+                                <label class="block text-sm text-gray-400 mb-2">Section Subtitle</label>
+                                <textarea id="edit-services-subtitle" class="editable-field"></textarea>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="glass-panel p-6 rounded-2xl border border-white/10">
+                        <h3 class="text-lg font-bold mb-4 flex items-center gap-2">
+                            <i data-lucide="user" class="w-5 h-5 text-blue-500"></i>
+                            About Section
+                        </h3>
+                        <div class="space-y-4">
+                            <div>
+                                <label class="block text-sm text-gray-400 mb-2">About Title (HTML allowed)</label>
+                                <input type="text" id="edit-about-title" class="editable-field">
+                            </div>
+                            <div>
+                                <label class="block text-sm text-gray-400 mb-2">About Content</label>
+                                <textarea id="edit-about-content" class="editable-field" rows="4"></textarea>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="glass-panel p-6 rounded-2xl border border-white/10">
+                        <h3 class="text-lg font-bold mb-4 flex items-center gap-2">
+                            <i data-lucide="message-square" class="w-5 h-5 text-yellow-500"></i>
+                            Testimonials Section
+                        </h3>
+                        <div>
+                            <label class="block text-sm text-gray-400 mb-2">Section Title (HTML allowed)</label>
+                            <input type="text" id="edit-testimonials-title" class="editable-field">
+                        </div>
+                    </div>
+
+                    <div class="glass-panel p-6 rounded-2xl border border-white/10">
+                        <h3 class="text-lg font-bold mb-4 flex items-center gap-2">
+                            <i data-lucide="type" class="w-5 h-5 text-green-500"></i>
+                            Footer
+                        </h3>
+                        <div>
+                            <label class="block text-sm text-gray-400 mb-2">Copyright Text</label>
+                            <input type="text" id="edit-footer-copyright" class="editable-field">
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Services Tab -->
+            <div id="tab-services" class="tab-content">
+                <div class="flex justify-between items-center mb-8">
+                    <h1 class="text-3xl font-bold">Manage Services</h1>
+                    <button onclick="addNewService()" class="px-6 py-3 bg-gradient-to-r from-pink-600 to-purple-600 rounded-lg font-semibold hover:shadow-lg transition-all flex items-center gap-2">
+                        <i data-lucide="plus" class="w-4 h-4"></i>
+                        Add Service
+                    </button>
+                </div>
+
+                <div id="services-editor-list" class="space-y-4">
+                    <div class="text-center text-gray-500 py-12">Loading services...</div>
+                </div>
+            </div>
+
+            <!-- Testimonials Tab -->
+            <div id="tab-testimonials" class="tab-content">
+                <div class="flex justify-between items-center mb-8">
+                    <h1 class="text-3xl font-bold">Manage Testimonials</h1>
+                    <button onclick="addNewTestimonial()" class="px-6 py-3 bg-gradient-to-r from-pink-600 to-purple-600 rounded-lg font-semibold hover:shadow-lg transition-all flex items-center gap-2">
+                        <i data-lucide="plus" class="w-4 h-4"></i>
+                        Add Testimonial
+                    </button>
+                </div>
+
+                <div id="testimonials-editor-list" class="space-y-4">
+                    <div class="text-center text-gray-500 py-12">Loading testimonials...</div>
+                </div>
+            </div>
+
+            <!-- Settings Tab -->
+            <div id="tab-settings" class="tab-content">
+                <h1 class="text-3xl font-bold mb-8">Settings</h1>
+                
+                <div class="max-w-2xl space-y-6">
+                    <div class="glass-panel p-6 rounded-2xl border border-white/10">
+                        <h3 class="text-lg font-bold mb-6">Site Controls</h3>
+                        
+                        <div class="space-y-6">
+                            <div class="flex justify-between items-center py-4 border-b border-white/10">
+                                <div>
+                                    <div class="font-medium mb-1">Accept New Bookings</div>
+                                    <div class="text-sm text-gray-400">Allow clients to submit new booking requests</div>
+                                </div>
+                                <div class="switch-toggle active" id="setting-acceptBookings" onclick="toggleSetting('acceptBookings')"></div>
+                            </div>
+                            
+                            <div class="flex justify-between items-center py-4 border-b border-white/10">
+                                <div>
+                                    <div class="font-medium mb-1">Show Pricing</div>
+                                    <div class="text-sm text-gray-400">Display pricing information on public profile</div>
+                                </div>
+                                <div class="switch-toggle active" id="setting-showPricing" onclick="toggleSetting('showPricing')"></div>
+                            </div>
+                            
+                            <div class="flex justify-between items-center py-4 border-b border-white/10">
+                                <div>
+                                    <div class="font-medium mb-1">Auto-Confirm Bookings</div>
+                                    <div class="text-sm text-gray-400">Automatically confirm bookings without approval</div>
+                                </div>
+                                <div class="switch-toggle" id="setting-autoConfirm" onclick="toggleSetting('autoConfirm')"></div>
+                            </div>
+                            
+                            <div class="flex justify-between items-center py-4">
+                                <div>
+                                    <div class="font-medium mb-1">Maintenance Mode</div>
+                                    <div class="text-sm text-gray-400">Show maintenance page to all visitors</div>
+                                </div>
+                                <div class="switch-toggle" id="setting-maintenanceMode" onclick="toggleSetting('maintenanceMode')"></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="glass-panel p-6 rounded-2xl border border-white/10">
+                        <h3 class="text-lg font-bold mb-6">Pricing Settings</h3>
+                        <div class="grid gap-4" id="pricing-settings">
+                            <div class="text-gray-500">Loading...</div>
+                        </div>
+                    </div>
+
+                    <div class="glass-panel p-6 rounded-2xl border border-white/10">
+                        <h3 class="text-lg font-bold mb-6 text-red-400">Danger Zone</h3>
+                        <div class="space-y-4">
+                            <button onclick="resetAllData()" class="w-full py-3 border border-red-500/50 text-red-400 rounded-lg hover:bg-red-500/10 transition-colors">
+                                Reset All Data to Default
+                            </button>
+                            <button onclick="clearAllBookings()" class="w-full py-3 border border-red-500/50 text-red-400 rounded-lg hover:bg-red-500/10 transition-colors">
+                                Clear All Bookings
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Modal -->
+    <div id="edit-modal" class="fixed inset-0 bg-black/80 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+        <div class="glass-panel w-full max-w-2xl max-h-[90vh] overflow-auto rounded-2xl border border-white/20 p-6">
+            <div class="flex justify-between items-center mb-6">
+                <h3 class="text-xl font-bold" id="modal-title">Edit</h3>
+                <button onclick="closeModal()" class="p-2 hover:bg-white/10 rounded-lg">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+            <div id="modal-content" class="space-y-4"></div>
+            <div class="flex justify-end gap-3 mt-6 pt-6 border-t border-white/10">
+                <button onclick="closeModal()" class="px-4 py-2 text-gray-400 hover:text-white transition-colors">Cancel</button>
+                <button onclick="saveModalChanges()" class="px-6 py-2 bg-gradient-to-r from-pink-600 to-purple-600 rounded-lg font-semibold hover:shadow-lg transition-all">Save Changes</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast -->
+    <div id="toast" class="fixed bottom-6 right-6 transform translate-y-20 opacity-0 transition-all duration-300 z-50">
+        <div class="glass-panel px-6 py-4 rounded-xl border border-white/20 shadow-2xl flex items-center gap-3">
+            <div id="toast-icon" class="w-8 h-8 rounded-full bg-green-500/20 flex items-center justify-center">
+                <i data-lucide="check" class="w-4 h-4 text-green-500"></i>
+            </div>
+            <div>
+                <div id="toast-title" class="font-semibold">Success</div>
+                <div id="toast-message" class="text-sm text-gray-400">Operation completed</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- JAVASCRIPT -->
+    <script>
+        // ==========================================
+        // DATA MANAGER
+        // ==========================================
+        
+        const DataManager = {
+            defaults: {
+                content: {
+                    nav: { logo: "C", brand: "MC CHELSEA", services: "Services", gallery: "Gallery", about: "About", testimonials: "Testimonials", cta: "Book Now" },
+                    hero: {
+                        badge: "Available for Bookings 2024",
+                        title: "Elevate Your \nEvent Experience",
+                        subtitle: "Professional MC services for weddings, corporate events, parties, and special occasions. Bringing energy, elegance, and unforgettable moments to every stage.",
+                        ctaPrimary: "Check Availability",
+                        ctaSecondary: "Watch Showreel",
+                        image: "https://images.unsplash.com/photo-1492684223066-81342ee5ff30?w=800&auto=format&fit=crop&q=80",
+                        floatingBadge: "Premium Service"
+                    },
+                    gallery: {
+                        title: "Photo & Video <span class='gradient-text'>Gallery</span>",
+                        subtitle: "Experience the magic through our collection of unforgettable moments."
+                    },
+                    socialProof: { title: "500+ Events Hosted", subtitle: "★★★★★ 4.9/5 Rating" },
+                    marquee: "Weddings • Corporate Events • Private Parties • Galas • Birthdays • Festivals • Conferences •",
+                    services: {
+                        title: "Signature <span class='gradient-text'>Services</span>",
+                        subtitle: "Tailored hosting experiences designed to match your event's unique vibe and energy."
+                    },
+                    booking: {
+                        title: "Check <span class='gradient-text'>Availability</span>",
+                        subtitle: "Select your preferred date to see pricing and availability.",
+                        formTitle: "Request Booking",
+                        labels: { firstName: "First Name", lastName: "Last Name", email: "Email Address", eventType: "Event Type", date: "Selected Date" },
+                        priceLabels: { base: "Base Rate", fee: "Service Fee", total: "Total Estimate" },
+                        disclaimer: "You won't be charged yet. We'll confirm availability within 24 hours.",
+                        stats: { views: "Profile Views This Week", bookings: "Bookings This Month" }
+                    },
+                    testimonials: { title: "Client <span class='gradient-text'>Love</span>" },
+                    about: {
+                        title: "About <span class='gradient-text'>Chelsea</span>",
+                        content: "With over 10 years of experience in event hosting, Chelsea brings a unique blend of professionalism, wit, and warmth to every occasion. From intimate gatherings to corporate galas, her ability to read the room and adapt her style ensures every event is memorable.",
+                        stats: {
+                            years: { value: "10+", label: "Years Experience" },
+                            events: { value: "500+", label: "Events Hosted" },
+                            rating: { value: "4.9", label: "Average Rating" }
+                        }
+                    },
+                    footer: { copyright: "© 2024 MC Chelsea. All rights reserved." },
+                    maintenance: { title: "Under Maintenance", message: "We'll be back shortly. Thank you for your patience." }
+                },
+                services: [
+                    { id: 1, icon: "heart", title: "Wedding MC", description: "From intimate ceremonies to grand receptions, creating magical moments that last a lifetime.", features: ["Ceremony coordination", "Reception hosting", "Custom scripting"], price: 800, color: "from-pink-500 to-rose-600", active: true },
+                    { id: 2, icon: "briefcase", title: "Corporate Events", description: "Professional hosting for conferences, product launches, and company celebrations.", features: ["Brand integration", "Audience engagement", "Bilingual options"], price: 1200, color: "from-purple-500 to-indigo-600", active: true },
+                    { id: 3, icon: "party-popper", title: "Private Parties", description: "Birthdays, anniversaries, and celebrations that need that extra spark of energy.", features: ["Interactive games", "Music coordination", "Photo opportunities"], price: 500, color: "from-blue-500 to-cyan-600", active: true }
+                ],
+                testimonials: [
+                    { id: 1, name: "Sarah Johnson", role: "Wedding Client", content: "Chelsea made our wedding absolutely magical. Her energy was infectious and she kept everything running smoothly. Our guests are still talking about her!", rating: 5, avatar: 5 },
+                    { id: 2, name: "David Chen", role: "TechCorp Events", content: "Professional, punctual, and incredibly talented. Chelsea elevated our product launch event beyond expectations. Highly recommend for any corporate function.", rating: 5, avatar: 8 },
+                    { id: 3, name: "Emma Thompson", role: "Private Party", content: "Best decision we made for our anniversary party! Chelsea knew exactly how to read the room and keep the energy up all night. Book her now!", rating: 5, avatar: 9 }
+                ],
+                media: [
+                    {
+                        id: 1,
+                        type: "video",
+                        url: "https://images.unsplash.com/photo-1519741497674-611481863552?w=800&auto=format&fit=crop&q=80",
+                        thumbnail: "https://images.unsplash.com/photo-1519741497674-611481863552?w=800&auto=format&fit=crop&q=80",
+                        title: "Wedding Highlights 2024",
+                        description: "Beautiful summer wedding reception",
+                        category: "wedding",
+                        featured: true
+                    },
+                    {
+                        id: 2,
+                        type: "photo",
+                        url: "https://images.unsplash.com/photo-1511795409834-ef04bbd61622?w=800&auto=format&fit=crop&q=80",
+                        title: "Corporate Gala",
+                        description: "Annual tech awards ceremony",
+                        category: "corporate",
+                        featured: true
+                    },
+                    {
+                        id: 3,
+                        type: "photo",
+                        url: "https://images.unsplash.com/photo-1530023367847-a683933f4172?w=800&auto=format&fit=crop&q=80",
+                        title: "Birthday Celebration",
+                        description: "50th birthday party hosting",
+                        category: "private",
+                        featured: false
+                    },
+                    {
+                        id: 4,
+                        type: "video",
+                        url: "https://images.unsplash.com/photo-1464366400600-7168b8af9bc3?w=800&auto=format&fit=crop&q=80",
+                        thumbnail: "https://images.unsplash.com/photo-1464366400600-7168b8af9bc3?w=800&auto=format&fit=crop&q=80",
+                        title: "Festival Stage",
+                        description: "Main stage hosting at Summer Fest",
+                        category: "corporate",
+                        featured: true
+                    },
+                    {
+                        id: 5,
+                        type: "photo",
+                        url: "https://images.unsplash.com/photo-1520854221256-17451cc330e7?w=800&auto=format&fit=crop&q=80",
+                        title: "Intimate Wedding",
+                        description: "Beach ceremony coordination",
+                        category: "wedding",
+                        featured: false
+                    },
+                    {
+                        id: 6,
+                        type: "photo",
+                        url: "https://images.unsplash.com/photo-1470225620780-dba8ba36b745?w=800&auto=format&fit=crop&q=80",
+                        title: "New Year's Eve",
+                        description: "Countdown celebration hosting",
+                        category: "private",
+                        featured: true
+                    }
+                ],
+                events: [],
+                bookings: [],
+                settings: { acceptBookings: true, showPricing: true, autoConfirm: false, maintenanceMode: false },
+                pricing: { wedding: 800, corporate: 1200, private: 500, other: 700 },
+                blockedDates: [],
+                stats: { views: 1247, viewsToday: 45, lastUpdated: new Date().toISOString() }
+            },
+
+            init() {
+                if (!localStorage.getItem('mc_chelsea_data')) {
+                    this.resetToDefaults();
+                }
+            },
+
+            getAll() {
+                return JSON.parse(localStorage.getItem('mc_chelsea_data') || '{}');
+            },
+
+            saveAll(data) {
+                localStorage.setItem('mc_chelsea_data', JSON.stringify(data));
+                window.dispatchEvent(new StorageEvent('storage', { key: 'mc_chelsea_data' }));
+            },
+
+            get(key) {
+                const data = this.getAll();
+                return data[key] !== undefined ? data[key] : this.defaults[key];
+            },
+
+            update(key, value) {
+                const data = this.getAll();
+                data[key] = value;
+                data.lastUpdated = new Date().toISOString();
+                this.saveAll(data);
+            },
+
+            resetToDefaults() {
+                this.saveAll({ ...this.defaults, initialized: true, version: "1.0" });
+            },
+
+            addBooking(booking) {
+                const bookings = this.get('bookings');
+                booking.id = Date.now();
+                booking.createdAt = new Date().toISOString();
+                bookings.unshift(booking);
+                this.update('bookings', bookings);
+                return booking;
+            },
+
+            updateBooking(id, updates) {
+                const bookings = this.get('bookings');
+                const index = bookings.findIndex(b => b.id === id);
+                if (index !== -1) {
+                    bookings[index] = { ...bookings[index], ...updates };
+                    this.update('bookings', bookings);
+                    return bookings[index];
+                }
+                return null;
+            },
+
+            deleteBooking(id) {
+                const bookings = this.get('bookings').filter(b => b.id !== id);
+                this.update('bookings', bookings);
+            },
+
+            addService(service) {
+                const services = this.get('services');
+                service.id = Date.now();
+                services.push(service);
+                this.update('services', services);
+                return service;
+            },
+
+            updateService(id, updates) {
+                const services = this.get('services');
+                const index = services.findIndex(s => s.id === id);
+                if (index !== -1) {
+                    services[index] = { ...services[index], ...updates };
+                    this.update('services', services);
+                    return services[index];
+                }
+                return null;
+            },
+
+            deleteService(id) {
+                const services = this.get('services').filter(s => s.id !== id);
+                this.update('services', services);
+            },
+
+            addTestimonial(testimonial) {
+                const testimonials = this.get('testimonials');
+                testimonial.id = Date.now();
+                testimonials.push(testimonial);
+                this.update('testimonials', testimonials);
+                return testimonial;
+            },
+
+            updateTestimonial(id, updates) {
+                const testimonials = this.get('testimonials');
+                const index = testimonials.findIndex(t => t.id === id);
+                if (index !== -1) {
+                    testimonials[index] = { ...testimonials[index], ...updates };
+                    this.update('testimonials', testimonials);
+                    return testimonials[index];
+                }
+                return null;
+            },
+
+            deleteTestimonial(id) {
+                const testimonials = this.get('testimonials').filter(t => t.id !== id);
+                this.update('testimonials', testimonials);
+            },
+
+            addMedia(media) {
+                const items = this.get('media');
+                media.id = Date.now();
+                items.push(media);
+                this.update('media', items);
+                return media;
+            },
+
+            updateMedia(id, updates) {
+                const items = this.get('media');
+                const index = items.findIndex(m => m.id === id);
+                if (index !== -1) {
+                    items[index] = { ...items[index], ...updates };
+                    this.update('media', items);
+                    return items[index];
+                }
+                return null;
+            },
+
+            deleteMedia(id) {
+                const items = this.get('media').filter(m => m.id !== id);
+                this.update('media', items);
+            },
+
+            updateContent(path, value) {
+                const content = this.get('content');
+                const keys = path.split('.');
+                let current = content;
+                
+                for (let i = 0; i < keys.length - 1; i++) {
+                    if (!(keys[i] in current)) {
+                        current[keys[i]] = {};
+                    }
+                    current = current[keys[i]];
+                }
+                
+                current[keys[keys.length - 1]] = value;
+                this.update('content', content);
+            }
+        };
+
+        // ==========================================
+        // ADMIN APP
+        // ==========================================
+
+        const AdminApp = {
+            currentTab: 'dashboard',
+            editingId: null,
+            editingType: null,
+            currentMediaFilter: 'all',
+
+            init() {
+                DataManager.init();
+                this.loadDashboard();
+                window.addEventListener('storage', () => this.refreshCurrentView());
+            },
+
+            switchTab(tab) {
+                this.currentTab = tab;
+                
+                document.querySelectorAll('.nav-btn').forEach(btn => {
+                    btn.classList.remove('active');
+                    if (btn.dataset.tab === tab) btn.classList.add('active');
+                });
+                
+                document.querySelectorAll('.tab-content').forEach(content => {
+                    content.classList.remove('active');
+                });
+                document.getElementById(`tab-${tab}`).classList.add('active');
+                
+                switch(tab) {
+                    case 'dashboard': this.loadDashboard(); break;
+                    case 'bookings': this.loadBookings(); break;
+                    case 'media': this.loadMedia(); break;
+                    case 'content': this.loadContentEditor(); break;
+                    case 'services': this.loadServices(); break;
+                    case 'testimonials': this.loadTestimonials(); break;
+                    case 'settings': this.loadSettings(); break;
+                }
+                
+                if (window.lucide) lucide.createIcons();
+            },
+
+            loadDashboard() {
+                const bookings = DataManager.get('bookings');
+                const stats = DataManager.get('stats');
+                const settings = DataManager.get('settings');
+                const media = DataManager.get('media');
+                
+                const totalBookings = bookings.length;
+                const pending = bookings.filter(b => b.status === 'pending').length;
+                const revenue = bookings
+                    .filter(b => b.status === 'confirmed' || b.status === 'completed')
+                    .reduce((sum, b) => sum + (b.amount || 0), 0);
+                
+                document.getElementById('dash-total-bookings').textContent = totalBookings;
+                document.getElementById('dash-media-count').textContent = media.length;
+                document.getElementById('dash-pending').textContent = pending;
+                document.getElementById('dash-revenue').textContent = `$${revenue.toLocaleString()}`;
+                
+                const statusEl = document.getElementById('dash-status');
+                statusEl.textContent = settings.maintenanceMode ? 'Maintenance' : 'Live';
+                statusEl.className = `text-3xl font-bold mb-1 ${settings.maintenanceMode ? 'text-yellow-400' : 'text-green-400'}`;
+                
+                document.getElementById('dash-views').textContent = `${stats.viewsToday} views today`;
+                
+                const badge = document.getElementById('pending-badge');
+                if (pending > 0) {
+                    badge.textContent = pending;
+                    badge.classList.remove('hidden');
+                } else {
+                    badge.classList.add('hidden');
+                }
+                
+                const recent = bookings.slice(0, 5);
+                const tbody = document.getElementById('recent-bookings-body');
+                
+                if (recent.length === 0) {
+                    tbody.innerHTML = '<tr><td colspan="5" class="p-8 text-center text-gray-500">No bookings yet</td></tr>';
+                } else {
+                    tbody.innerHTML = recent.map(b => `
+                        <tr class="border-b border-white/5 hover:bg-white/5 transition-colors">
+                            <td class="p-4">
+                                <div class="flex items-center gap-3">
+                                    <img src="https://i.pravatar.cc/150?img=${b.avatar}" class="w-8 h-8 rounded-full" alt="">
+                                    <div>
+                                        <div class="font-medium">${b.client}</div>
+                                        <div class="text-xs text-gray-500">${b.email}</div>
+                                    </div>
+                                </div>
+                            </td>
+                            <td class="p-4 capitalize">${b.typeDisplay || b.type}</td>
+                            <td class="p-4">${new Date(b.date).toLocaleDateString()}</td>
+                            <td class="p-4">
+                                <span class="px-3 py-1 rounded-full text-xs font-medium ${this.getStatusColor(b.status)}">
+                                    ${b.status}
+                                </span>
+                            </td>
+                            <td class="p-4 font-medium">$${b.amount || 0}</td>
+                        </tr>
+                    `).join('');
+                }
+            },
+
+            loadBookings() {
+                const filter = document.getElementById('booking-filter').value;
+                let bookings = DataManager.get('bookings');
+                
+                if (filter !== 'all') {
+                    bookings = bookings.filter(b => b.status === filter);
+                }
+                
+                const container = document.getElementById('bookings-list');
+                
+                if (bookings.length === 0) {
+                    container.innerHTML = '<div class="text-center text-gray-500 py-12">No bookings found</div>';
+                    return;
+                }
+                
+                container.innerHTML = bookings.map(b => `
+                    <div class="glass-panel p-6 rounded-2xl border border-white/10 flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
+                        <div class="flex items-center gap-4">
+                            <img src="https://i.pravatar.cc/150?img=${b.avatar}" class="w-12 h-12 rounded-full" alt="">
+                            <div>
+                                <div class="font-bold text-lg">${b.client}</div>
+                                <div class="text-sm text-gray-400">${b.typeDisplay || b.type} • ${new Date(b.date).toLocaleDateString()}</div>
+                                <div class="text-xs text-gray-500">${b.email}</div>
+                            </div>
+                        </div>
+                        
+                        <div class="flex items-center gap-4 w-full md:w-auto">
+                            <div class="text-right flex-1 md:flex-none">
+                                <div class="text-2xl font-bold">$${b.amount || 0}</div>
+                                <div class="text-xs text-gray-500">${new Date(b.createdAt).toLocaleDateString()}</div>
+                            </div>
+                            
+                            <div class="flex gap-2">
+                                ${b.status === 'pending' ? `
+                                    <button onclick="updateBookingStatus(${b.id}, 'confirmed')" class="px-4 py-2 bg-green-600/20 text-green-400 rounded-lg hover:bg-green-600/30 transition-colors text-sm font-medium">
+                                        Accept
+                                    </button>
+                                    <button onclick="updateBookingStatus(${b.id}, 'cancelled')" class="px-4 py-2 bg-red-600/20 text-red-400 rounded-lg hover:bg-red-600/30 transition-colors text-sm font-medium">
+                                        Decline
+                                    </button>
+                                ` : `
+                                    <select onchange="updateBookingStatus(${b.id}, this.value)" class="px-3 py-2 bg-white/5 border border-white/10 rounded-lg text-sm focus:outline-none focus:border-pink-500">
+                                        <option value="confirmed" ${b.status === 'confirmed' ? 'selected' : ''}>Confirmed</option>
+                                        <option value="completed" ${b.status === 'completed' ? 'selected' : ''}>Completed</option>
+                                        <option value="cancelled" ${b.status === 'cancelled' ? 'selected' : ''}>Cancelled</option>
+                                    </select>
+                                `}
+                                <button onclick="deleteBooking(${b.id})" class="p-2 text-red-400 hover:bg-red-500/10 rounded-lg transition-colors">
+                                    <i data-lucide="trash-2" class="w-4 h-4"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                `).join('');
+                
+                if (window.lucide) lucide.createIcons();
+            },
+
+            loadMedia() {
+                const allMedia = DataManager.get('media');
+                let filtered = allMedia;
+                
+                if (this.currentMediaFilter === 'featured') {
+                    filtered = allMedia.filter(m => m.featured);
+                } else if (this.currentMediaFilter !== 'all') {
+                    filtered = allMedia.filter(m => m.type === this.currentMediaFilter);
+                }
+                
+                const container = document.getElementById('media-admin-grid');
+                
+                if (filtered.length === 0) {
+                    container.innerHTML = '<div class="text-center text-gray-500 col-span-full py-12">No media items found</div>';
+                    return;
+                }
+                
+                container.innerHTML = filtered.map(m => `
+                    <div class="media-admin-item">
+                        ${m.featured ? '<div class="featured-badge">FEATURED</div>' : ''}
+                        ${m.type === 'video' ? `
+                            <div class="relative">
+                                <img src="${m.thumbnail || m.url}" alt="${m.title}" class="w-full h-[180px] object-cover">
+                                <div class="absolute inset-0 flex items-center justify-center bg-black/30">
+                                    <div class="w-12 h-12 rounded-full bg-pink-600/90 flex items-center justify-center">
+                                        <i data-lucide="play" class="w-5 h-5 text-white fill-white ml-0.5"></i>
+                                    </div>
+                                </div>
+                            </div>
+                        ` : `
+                            <img src="${m.url}" alt="${m.title}" class="w-full h-[180px] object-cover">
+                        `}
+                        <div class="p-4">
+                            <h4 class="font-bold mb-1 truncate">${m.title}</h4>
+                            <p class="text-sm text-gray-400 truncate">${m.description || ''}</p>
+                            <div class="flex items-center justify-between mt-3">
+                                <span class="text-xs px-2 py-1 rounded-full bg-white/10 capitalize">${m.category}</span>
+                                <span class="text-xs text-gray-500 capitalize">${m.type}</span>
+                            </div>
+                        </div>
+                        <div class="media-admin-overlay">
+                            <button onclick="editMedia(${m.id})" class="p-2 bg-white/20 rounded-lg hover:bg-white/30 transition-colors">
+                                <i data-lucide="edit" class="w-5 h-5"></i>
+                            </button>
+                            <button onclick="toggleFeatured(${m.id})" class="p-2 ${m.featured ? 'bg-pink-600' : 'bg-white/20'} rounded-lg hover:bg-pink-500 transition-colors">
+                                <i data-lucide="star" class="w-5 h-5"></i>
+                            </button>
+                            <button onclick="deleteMedia(${m.id})" class="p-2 bg-red-500/20 text-red-400 rounded-lg hover:bg-red-500/30 transition-colors">
+                                <i data-lucide="trash-2" class="w-5 h-5"></i>
+                            </button>
+                        </div>
+                    </div>
+                `).join('');
+                
+                if (window.lucide) lucide.createIcons();
+            },
+
+            loadContentEditor() {
+                const content = DataManager.get('content');
+                
+                document.getElementById('edit-hero-title').value = content.hero.title;
+                document.getElementById('edit-hero-subtitle').value = content.hero.subtitle;
+                document.getElementById('edit-hero-image').value = content.hero.image;
+                document.getElementById('edit-cta-primary').value = content.hero.ctaPrimary;
+                document.getElementById('edit-cta-secondary').value = content.hero.ctaSecondary;
+                document.getElementById('edit-gallery-title').value = content.gallery.title;
+                document.getElementById('edit-gallery-subtitle').value = content.gallery.subtitle;
+                document.getElementById('edit-services-title').value = content.services.title;
+                document.getElementById('edit-services-subtitle').value = content.services.subtitle;
+                document.getElementById('edit-about-title').value = content.about.title;
+                document.getElementById('edit-about-content').value = content.about.content;
+                document.getElementById('edit-testimonials-title').value = content.testimonials.title;
+                document.getElementById('edit-footer-copyright').value = content.footer.copyright;
+            },
+
+            loadServices() {
+                const services = DataManager.get('services');
+                const container = document.getElementById('services-editor-list');
+                
+                container.innerHTML = services.map(s => `
+                    <div class="glass-panel p-6 rounded-2xl border border-white/10 flex justify-between items-center">
+                        <div class="flex items-center gap-4">
+                            <div class="w-12 h-12 rounded-xl bg-gradient-to-br ${s.color} flex items-center justify-center">
+                                <i data-lucide="${s.icon}" class="w-6 h-6 text-white"></i>
+                            </div>
+                            <div>
+                                <div class="font-bold text-lg">${s.title}</div>
+                                <div class="text-sm text-gray-400">$${s.price} • ${s.active ? 'Active' : 'Inactive'}</div>
+                            </div>
+                        </div>
+                        <div class="flex gap-2">
+                            <button onclick="editService(${s.id})" class="p-2 hover:bg-white/10 rounded-lg transition-colors">
+                                <i data-lucide="edit" class="w-4 h-4"></i>
+                            </button>
+                            <button onclick="toggleService(${s.id})" class="p-2 ${s.active ? 'text-green-400' : 'text-gray-400'} hover:bg-white/10 rounded-lg transition-colors">
+                                <i data-lucide="${s.active ? 'eye' : 'eye-off'}" class="w-4 h-4"></i>
+                            </button>
+                            <button onclick="deleteService(${s.id})" class="p-2 text-red-400 hover:bg-red-500/10 rounded-lg transition-colors">
+                                <i data-lucide="trash-2" class="w-4 h-4"></i>
+                            </button>
+                        </div>
+                    </div>
+                `).join('');
+                
+                if (window.lucide) lucide.createIcons();
+            },
+
+            loadTestimonials() {
+                const testimonials = DataManager.get('testimonials');
+                const container = document.getElementById('testimonials-editor-list');
+                
+                container.innerHTML = testimonials.map(t => `
+                    <div class="glass-panel p-6 rounded-2xl border border-white/10 flex justify-between items-start">
+                        <div class="flex gap-4">
+                            <img src="https://i.pravatar.cc/150?img=${t.avatar}" class="w-12 h-12 rounded-full" alt="">
+                            <div>
+                                <div class="font-bold text-lg">${t.name}</div>
+                                <div class="text-sm text-pink-500 mb-2">${t.role}</div>
+                                <p class="text-gray-400 text-sm max-w-xl">"${t.content}"</p>
+                                <div class="flex gap-1 mt-2">
+                                    ${Array(5).fill(0).map((_, i) => `
+                                        <button onclick="updateTestimonialRating(${t.id}, ${i + 1})" class="text-${i < t.rating ? 'yellow-400' : 'gray-600'} hover:text-yellow-400 transition-colors">
+                                            <i data-lucide="star" class="w-4 h-4 ${i < t.rating ? 'fill-yellow-400' : ''}"></i>
+                                        </button>
+                                    `).join('')}
+                                </div>
+                            </div>
+                        </div>
+                        <div class="flex gap-2">
+                            <button onclick="editTestimonial(${t.id})" class="p-2 hover:bg-white/10 rounded-lg transition-colors">
+                                <i data-lucide="edit" class="w-4 h-4"></i>
+                            </button>
+                            <button onclick="deleteTestimonial(${t.id})" class="p-2 text-red-400 hover:bg-red-500/10 rounded-lg transition-colors">
+                                <i data-lucide="trash-2" class="w-4 h-4"></i>
+                            </button>
+                        </div>
+                    </div>
+                `).join('');
+                
+                if (window.lucide) lucide.createIcons();
+            },
+
+            loadSettings() {
+                const settings = DataManager.get('settings');
+                const pricing = DataManager.get('pricing');
+                
+                document.getElementById('setting-acceptBookings').classList.toggle('active', settings.acceptBookings);
+                document.getElementById('setting-showPricing').classList.toggle('active', settings.showPricing);
+                document.getElementById('setting-autoConfirm').classList.toggle('active', settings.autoConfirm);
+                document.getElementById('setting-maintenanceMode').classList.toggle('active', settings.maintenanceMode);
+                
+                const container = document.getElementById('pricing-settings');
+                container.innerHTML = Object.entries(pricing).map(([key, value]) => `
+                    <div>
+                        <label class="block text-sm text-gray-400 mb-2 capitalize">${key} Base Rate ($)</label>
+                        <input type="number" value="${value}" onchange="updatePricing('${key}', this.value)" class="editable-field">
+                    </div>
+                `).join('');
+            },
+
+            getStatusColor(status) {
+                const colors = {
+                    confirmed: 'bg-green-500/20 text-green-400',
+                    pending: 'bg-yellow-500/20 text-yellow-400',
+                    completed: 'bg-blue-500/20 text-blue-400',
+                    cancelled: 'bg-red-500/20 text-red-400'
+                };
+                return colors[status] || 'bg-gray-500/20 text-gray-400';
+            },
+
+            showToast(message, type = 'success') {
+                const toast = document.getElementById('toast');
+                const icon = document.getElementById('toast-icon');
+                const title = document.getElementById('toast-title');
+                const msg = document.getElementById('toast-message');
+                
+                title.textContent = type === 'success' ? 'Success' : 'Error';
+                msg.textContent = message;
+                
+                if (type === 'error') {
+                    icon.className = 'w-8 h-8 rounded-full bg-red-500/20 flex items-center justify-center';
+                    icon.innerHTML = '<i data-lucide="x" class="w-4 h-4 text-red-500"></i>';
+                } else {
+                    icon.className = 'w-8 h-8 rounded-full bg-green-500/20 flex items-center justify-center';
+                    icon.innerHTML = '<i data-lucide="check" class="w-4 h-4 text-green-500"></i>';
+                }
+                
+                if (window.lucide) lucide.createIcons();
+                
+                toast.classList.remove('translate-y-20', 'opacity-0');
+                setTimeout(() => {
+                    toast.classList.add('translate-y-20', 'opacity-0');
+                }, 3000);
+            },
+
+            openModal(title, content) {
+                document.getElementById('modal-title').textContent = title;
+                document.getElementById('modal-content').innerHTML = content;
+                document.getElementById('edit-modal').classList.remove('hidden');
+                if (window.lucide) lucide.createIcons();
+            },
+
+            closeModal() {
+                document.getElementById('edit-modal').classList.add('hidden');
+                this.editingId = null;
+                this.editingType = null;
+            },
+
+            refreshCurrentView() {
+                switch(this.currentTab) {
+                    case 'dashboard': this.loadDashboard(); break;
+                    case 'bookings': this.loadBookings(); break;
+                    case 'media': this.loadMedia(); break;
+                }
+            }
+        };
+
+        // ==========================================
+        // GLOBAL FUNCTIONS
+        // ==========================================
+
+        window.switchTab = function(tab) {
+            AdminApp.switchTab(tab);
+        };
+
+        window.refreshAll = function() {
+            location.reload();
+        };
+
+        window.filterBookings = function() {
+            AdminApp.loadBookings();
+        };
+
+        window.updateBookingStatus = function(id, status) {
+            DataManager.updateBooking(id, { status });
+            AdminApp.showToast(`Booking ${status}`);
+            AdminApp.loadBookings();
+            AdminApp.loadDashboard();
+        };
+
+        window.deleteBooking = function(id) {
+            if (confirm('Are you sure you want to delete this booking?')) {
+                DataManager.deleteBooking(id);
+                AdminApp.showToast('Booking deleted');
+                AdminApp.loadBookings();
+                AdminApp.loadDashboard();
+            }
+        };
+
+        window.filterMedia = function(filter) {
+            AdminApp.currentMediaFilter = filter;
+            
+            document.querySelectorAll('.media-filter').forEach(btn => {
+                if (btn.dataset.filter === filter) {
+                    btn.classList.add('active', 'bg-white/10', 'text-white');
+                    btn.classList.remove('text-gray-400');
+                } else {
+                    btn.classList.remove('active', 'bg-white/10', 'text-white');
+                    btn.classList.add('text-gray-400');
+                }
+            });
+            
+            AdminApp.loadMedia();
+        };
+
+        window.addNewMedia = function() {
+            AdminApp.editingId = null;
+            AdminApp.editingType = 'media';
+            
+            const content = `
+                <div class="space-y-4">
+                    <div>
+                        <label class="block text-sm text-gray-400 mb-2">Media Type</label>
+                        <select id="modal-media-type" class="editable-field" onchange="toggleMediaFields()">
+                            <option value="photo">Photo</option>
+                            <option value="video">Video</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-sm text-gray-400 mb-2">Title</label>
+                        <input type="text" id="modal-media-title" class="editable-field" placeholder="e.g., Wedding Highlights">
+                    </div>
+                    <div>
+                        <label class="block text-sm text-gray-400 mb-2">Image/Video URL</label>
+                        <input type="text" id="modal-media-url" class="editable-field" placeholder="https://example.com/image.jpg">
+                    </div>
+                    <div id="thumbnail-field" class="hidden">
+                        <label class="block text-sm text-gray-400 mb-2">Video Thumbnail URL</label>
+                        <input type="text" id="modal-media-thumbnail" class="editable-field" placeholder="https://example.com/thumbnail.jpg">
+                    </div>
+                    <div>
+                        <label class="block text-sm text-gray-400 mb-2">Description</label>
+                        <textarea id="modal-media-description" class="editable-field" rows="2" placeholder="Brief description..."></textarea>
+                    </div>
+                    <div>
+                        <label class="block text-sm text-gray-400 mb-2">Category</label>
+                        <select id="modal-media-category" class="editable-field">
+                            <option value="wedding">Wedding</option>
+                            <option value="corporate">Corporate</option>
+                            <option value="private">Private Party</option>
+                            <option value="other">Other</option>
+                        </select>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <input type="checkbox" id="modal-media-featured" class="w-4 h-4 rounded border-gray-600 text-pink-600 focus:ring-pink-500">
+                        <label for="modal-media-featured" class="text-sm text-gray-400">Feature this item (shown prominently)</label>
+                    </div>
+                </div>
+            `;
+            
+            AdminApp.openModal('Add New Media', content);
+        };
+
+        window.toggleMediaFields = function() {
+            const type = document.getElementById('modal-media-type').value;
+            const thumbnailField = document.getElementById('thumbnail-field');
+            if (thumbnailField) {
+                thumbnailField.classList.toggle('hidden', type === 'photo');
+            }
+        };
+
+        window.editMedia = function(id) {
+            const m = DataManager.get('media').find(x => x.id === id);
+            if (!m) return;
+            
+            AdminApp.editingId = id;
+            AdminApp.editingType = 'media';
+            
+            const content = `
+                <div class="space-y-4">
+                    <div>
+                        <label class="block text-sm text-gray-400 mb-2">Media Type</label>
+                        <select id="modal-media-type" class="editable-field" onchange="toggleMediaFields()">
+                            <option value="photo" ${m.type === 'photo' ? 'selected' : ''}>Photo</option>
+                            <option value="video" ${m.type === 'video' ? 'selected' : ''}>Video</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-sm text-gray-400 mb-2">Title</label>
+                        <input type="text" id="modal-media-title" class="editable-field" value="${m.title}">
+                    </div>
+                    <div>
+                        <label class="block text-sm text-gray-400 mb-2">Image/Video URL</label>
+                        <input type="text" id="modal-media-url" class="editable-field" value="${m.url}">
+                    </div>
+                    <div id="thumbnail-field" class="${m.type === 'photo' ? 'hidden' : ''}">
+                        <label class="block text-sm text-gray-400 mb-2">Video Thumbnail URL</label>
+                        <input type="text" id="modal-media-thumbnail" class="editable-field" value="${m.thumbnail || ''}">
+                    </div>
+                    <div>
+                        <label class="block text-sm text-gray-400 mb-2">Description</label>
+                        <textarea id="modal-media-description" class="editable-field" rows="2">${m.description || ''}</textarea>
+                    </div>
+                    <div>
+                        <label class="block text-sm text-gray-400 mb-2">Category</label>
+                        <select id="modal-media-category" class="editable-field">
+                            <option value="wedding" ${m.category === 'wedding' ? 'selected' : ''}>Wedding</option>
+                            <option value="corporate" ${m.category === 'corporate' ? 'selected' : ''}>Corporate</option>
+                            <option value="private" ${m.category === 'private' ? 'selected' : ''}>Private Party</option>
+                            <option value="other" ${m.category === 'other' ? 'selected' : ''}>Other</option>
+                        </select>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <input type="checkbox" id="modal-media-featured" class="w-4 h-4 rounded border-gray-600 text-pink-600 focus:ring-pink-500" ${m.featured ? 'checked' : ''}>
+                        <label for="modal-media-featured" class="text-sm text-gray-400">Feature this item</label>
+                    </div>
+                </div>
+            `;
+            
+            AdminApp.openModal('Edit Media', content);
+        };
+
+        window.toggleFeatured = function(id) {
+            const m = DataManager.get('media').find(x => x.id === id);
+            if (m) {
+                DataManager.updateMedia(id, { featured: !m.featured });
+                AdminApp.loadMedia();
+                AdminApp.showToast(m.featured ? 'Removed from featured' : 'Added to featured');
+            }
+        };
+
+        window.deleteMedia = function(id) {
+            if (confirm('Delete this media item permanently?')) {
+                DataManager.deleteMedia(id);
+                AdminApp.loadMedia();
+                AdminApp.showToast('Media deleted');
+            }
+        };
+
+        window.saveContentChanges = function() {
+            DataManager.updateContent('hero.title', document.getElementById('edit-hero-title').value);
+            DataManager.updateContent('hero.subtitle', document.getElementById('edit-hero-subtitle').value);
+            DataManager.updateContent('hero.image', document.getElementById('edit-hero-image').value);
+            DataManager.updateContent('hero.ctaPrimary', document.getElementById('edit-cta-primary').value);
+            DataManager.updateContent('hero.ctaSecondary', document.getElementById('edit-cta-secondary').value);
+            DataManager.updateContent('gallery.title', document.getElementById('edit-gallery-title').value);
+            DataManager.updateContent('gallery.subtitle', document.getElementById('edit-gallery-subtitle').value);
+            DataManager.updateContent('services.title', document.getElementById('edit-services-title').value);
+            DataManager.updateContent('services.subtitle', document.getElementById('edit-services-subtitle').value);
+            DataManager.updateContent('about.title', document.getElementById('edit-about-title').value);
+            DataManager.updateContent('about.content', document.getElementById('edit-about-content').value);
+            DataManager.updateContent('testimonials.title', document.getElementById('edit-testimonials-title').value);
+            DataManager.updateContent('footer.copyright', document.getElementById('edit-footer-copyright').value);
+            
+            AdminApp.showToast('Content saved! Refresh client site to see changes.');
+        };
+
+        window.addNewService = function() {
+            AdminApp.editingId = null;
+            AdminApp.editingType = 'service';
+            
+            const content = `
+                <div class="space-y-4">
+                    <div>
+                        <label class="block text-sm text-gray-400 mb-2">Service Name</label>
+                        <input type="text" id="modal-service-title" class="editable-field" placeholder="e.g., Wedding MC">
+                    </div>
+                    <div>
+                        <label class="block text-sm text-gray-400 mb-2">Description</label>
+                        <textarea id="modal-service-desc" class="editable-field" rows="3" placeholder="Service description..."></textarea>
+                    </div>
+                    <div>
+                        <label class="block text-sm text-gray-400 mb-2">Price ($)</label>
+                        <input type="number" id="modal-service-price" class="editable-field" placeholder="800">
+                    </div>
+                    <div>
+                        <label class="block text-sm text-gray-400 mb-2">Icon (Lucide name)</label>
+                        <input type="text" id="modal-service-icon" class="editable-field" placeholder="heart" value="star">
+                    </div>
+                    <div>
+                        <label class="block text-sm text-gray-400 mb-2">Features (comma separated)</label>
+                        <input type="text" id="modal-service-features" class="editable-field" placeholder="Feature 1, Feature 2, Feature 3">
+                    </div>
+                </div>
+            `;
+            
+            AdminApp.openModal('Add New Service', content);
+        };
+
+        window.editService = function(id) {
+            const service = DataManager.get('services').find(s => s.id === id);
+            if (!service) return;
+            
+            AdminApp.editingId = id;
+            AdminApp.editingType = 'service';
+            
+            const content = `
+                <div class="space-y-4">
+                    <div>
+                        <label class="block text-sm text-gray-400 mb-2">Service Name</label>
+                        <input type="text" id="modal-service-title" class="editable-field" value="${service.title}">
+                    </div>
+                    <div>
+                        <label class="block text-sm text-gray-400 mb-2">Description</label>
+                        <textarea id="modal-service-desc" class="editable-field" rows="3">${service.description}</textarea>
+                    </div>
+                    <div>
+                        <label class="block text-sm text-gray-400 mb-2">Price ($)</label>
+                        <input type="number" id="modal-service-price" class="editable-field" value="${service.price}">
+                    </div>
+                    <div>
+                        <label class="block text-sm text-gray-400 mb-2">Icon</label>
+                        <input type="text" id="modal-service-icon" class="editable-field" value="${service.icon}">
+                    </div>
+                    <div>
+                        <label class="block text-sm text-gray-400 mb-2">Features (comma separated)</label>
+                        <input type="text" id="modal-service-features" class="editable-field" value="${service.features.join(', ')}">
+                    </div>
+                </div>
+            `;
+            
+            AdminApp.openModal('Edit Service', content);
+        };
+
+        window.toggleService = function(id) {
+            const service = DataManager.get('services').find(s => s.id === id);
+            if (service) {
+                DataManager.updateService(id, { active: !service.active });
+                AdminApp.loadServices();
+                AdminApp.showToast(`Service ${service.active ? 'disabled' : 'enabled'}`);
+            }
+        };
+
+        window.deleteService = function(id) {
+            if (confirm('Are you sure you want to delete this service?')) {
+                DataManager.deleteService(id);
+                AdminApp.loadServices();
+                AdminApp.showToast('Service deleted');
+            }
+        };
+
+        window.addNewTestimonial = function() {
+            AdminApp.editingId = null;
+            AdminApp.editingType = 'testimonial';
+            
+            const content = `
+                <div class="space-y-4">
+                    <div>
+                        <label class="block text-sm text-gray-400 mb-2">Client Name</label>
+                        <input type="text" id="modal-testi-name" class="editable-field" placeholder="John Doe">
+                    </div>
+                    <div>
+                        <label class="block text-sm text-gray-400 mb-2">Role/Event Type</label>
+                        <input type="text" id="modal-testi-role" class="editable-field" placeholder="Wedding Client">
+                    </div>
+                    <div>
+                        <label class="block text-sm text-gray-400 mb-2">Testimonial</label>
+                        <textarea id="modal-testi-content" class="editable-field" rows="4" placeholder="Their feedback..."></textarea>
+                    </div>
+                    <div>
+                        <label class="block text-sm text-gray-400 mb-2">Rating (1-5)</label>
+                        <select id="modal-testi-rating" class="editable-field">
+                            <option value="5">5 Stars</option>
+                            <option value="4">4 Stars</option>
+                            <option value="3">3 Stars</option>
+                            <option value="2">2 Stars</option>
+                            <option value="1">1 Star</option>
+                        </select>
+                    </div>
+                </div>
+            `;
+            
+            AdminApp.openModal('Add Testimonial', content);
+        };
+
+        window.editTestimonial = function(id) {
+            const t = DataManager.get('testimonials').find(x => x.id === id);
+            if (!t) return;
+            
+            AdminApp.editingId = id;
+            AdminApp.editingType = 'testimonial';
+            
+            const content = `
+                <div class="space-y-4">
+                    <div>
+                        <label class="block text-sm text-gray-400 mb-2">Client Name</label>
+                        <input type="text" id="modal-testi-name" class="editable-field" value="${t.name}">
+                    </div>
+                    <div>
+                        <label class="block text-sm text-gray-400 mb-2">Role/Event Type</label>
+                        <input type="text" id="modal-testi-role" class="editable-field" value="${t.role}">
+                    </div>
+                    <div>
+                        <label class="block text-sm text-gray-400 mb-2">Testimonial</label>
+                        <textarea id="modal-testi-content" class="editable-field" rows="4">${t.content}</textarea>
+                    </div>
+                    <div>
+                        <label class="block text-sm text-gray-400 mb-2">Rating</label>
+                        <select id="modal-testi-rating" class="editable-field">
+                            ${[5,4,3,2,1].map(r => `<option value="${r}" ${t.rating === r ? 'selected' : ''}>${r} Stars</option>`).join('')}
+                        </select>
+                    </div>
+                </div>
+            `;
+            
+            AdminApp.openModal('Edit Testimonial', content);
+        };
+
+        window.updateTestimonialRating = function(id, rating) {
+            DataManager.updateTestimonial(id, { rating });
+            AdminApp.loadTestimonials();
+        };
+
+        window.deleteTestimonial = function(id) {
+            if (confirm('Delete this testimonial?')) {
+                DataManager.deleteTestimonial(id);
+                AdminApp.loadTestimonials();
+                AdminApp.showToast('Testimonial deleted');
+            }
+        };
+
+        window.toggleSetting = function(key) {
+            const settings = DataManager.get('settings');
+            settings[key] = !settings[key];
+            DataManager.update('settings', settings);
+            
+            document.getElementById(`setting-${key}`).classList.toggle('active', settings[key]);
+            
+            const messages = {
+                acceptBookings: settings[key] ? 'Now accepting bookings' : 'Bookings disabled',
+                showPricing: settings[key] ? 'Pricing visible' : 'Pricing hidden',
+                autoConfirm: settings[key] ? 'Auto-confirm enabled' : 'Manual approval required',
+                maintenanceMode: settings[key] ? 'Maintenance mode ON - Site offline' : 'Site is now live'
+            };
+            
+            AdminApp.showToast(messages[key]);
+        };
+
+        window.updatePricing = function(type, value) {
+            const pricing = DataManager.get('pricing');
+            pricing[type] = parseInt(value) || 0;
+            DataManager.update('pricing', pricing);
+            AdminApp.showToast(`${type} pricing updated`);
+        };
+
+        window.resetAllData = function() {
+            if (confirm('WARNING: This will reset ALL data to defaults. This cannot be undone. Are you sure?')) {
+                DataManager.resetToDefaults();
+                AdminApp.showToast('All data reset to defaults');
+                setTimeout(() => location.reload(), 1000);
+            }
+        };
+
+        window.clearAllBookings = function() {
+            if (confirm('Delete all booking records permanently?')) {
+                DataManager.update('bookings', []);
+                AdminApp.showToast('All bookings cleared');
+                AdminApp.loadDashboard();
+            }
+        };
+
+        window.closeModal = function() {
+            AdminApp.closeModal();
+        };
+
+        window.saveModalChanges = function() {
+            if (AdminApp.editingType === 'media') {
+                const data = {
+                    type: document.getElementById('modal-media-type').value,
+                    title: document.getElementById('modal-media-title').value,
+                    url: document.getElementById('modal-media-url').value,
+                    description: document.getElementById('modal-media-description').value,
+                    category: document.getElementById('modal-media-category').value,
+                    featured: document.getElementById('modal-media-featured').checked
+                };
+                
+                if (data.type === 'video') {
+                    data.thumbnail = document.getElementById('modal-media-thumbnail').value || data.url;
+                }
+                
+                if (!data.title || !data.url) {
+                    alert('Please fill in title and URL');
+                    return;
+                }
+                
+                if (AdminApp.editingId) {
+                    DataManager.updateMedia(AdminApp.editingId, data);
+                    AdminApp.showToast('Media updated');
+                } else {
+                    DataManager.addMedia(data);
+                    AdminApp.showToast('Media added');
+                }
+                
+                AdminApp.closeModal();
+                AdminApp.loadMedia();
+            }
+            else if (AdminApp.editingType === 'service') {
+                const data = {
+                    title: document.getElementById('modal-service-title').value,
+                    description: document.getElementById('modal-service-desc').value,
+                    price: parseInt(document.getElementById('modal-service-price').value) || 0,
+                    icon: document.getElementById('modal-service-icon').value || 'star',
+                    features: document.getElementById('modal-service-features').value.split(',').map(f => f.trim()).filter(f => f),
+                    color: 'from-pink-500 to-purple-600',
+                    active: true
+                };
+                
+                if (!data.title) {
+                    alert('Please enter a service name');
+                    return;
+                }
+                
+                if (AdminApp.editingId) {
+                    DataManager.updateService(AdminApp.editingId, data);
+                    AdminApp.showToast('Service updated');
+                } else {
+                    DataManager.addService(data);
+                    AdminApp.showToast('Service added');
+                }
+                
+                AdminApp.closeModal();
+                AdminApp.loadServices();
+            }
+            else if (AdminApp.editingType === 'testimonial') {
+                const data = {
+                    name: document.getElementById('modal-testi-name').value,
+                    role: document.getElementById('modal-testi-role').value,
+                    content: document.getElementById('modal-testi-content').value,
+                    rating: parseInt(document.getElementById('modal-testi-rating').value),
+                    avatar: Math.floor(Math.random() * 70) + 1
+                };
+                
+                if (!data.name || !data.content) {
+                    alert('Please fill in name and testimonial');
+                    return;
+                }
+                
+                if (AdminApp.editingId) {
+                    DataManager.updateTestimonial(AdminApp.editingId, data);
+                    AdminApp.showToast('Testimonial updated');
+                } else {
+                    DataManager.addTestimonial(data);
+                    AdminApp.showToast('Testimonial added');
+                }
+                
+                AdminApp.closeModal();
+                AdminApp.loadTestimonials();
+            }
+        };
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', function() {
+            AdminApp.init();
+            if (window.lucide) lucide.createIcons();
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,1353 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MC Chelsea | Premium Event Hosting</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        :root {
+            --primary: #FF006E;
+            --secondary: #8338EC;
+            --accent: #3A86FF;
+            --dark: #0a0a0a;
+            --light: #fafafa;
+        }
+        
+        body {
+            font-family: 'Inter', sans-serif;
+            background: var(--dark);
+            color: var(--light);
+            overflow-x: hidden;
+        }
+        
+        h1, h2, h3, h4, h5, h6 {
+            font-family: 'Space Grotesk', sans-serif;
+        }
+        
+        .gradient-text {
+            background: linear-gradient(135deg, var(--primary), var(--secondary), var(--accent));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        
+        .glass-panel {
+            background: rgba(255, 255, 255, 0.03);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        .grid-bg {
+            background-image: 
+                linear-gradient(rgba(255, 255, 255, 0.03) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
+            background-size: 50px 50px;
+        }
+        
+        .booking-card {
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        
+        .booking-card:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 20px 40px rgba(255, 0, 110, 0.15);
+        }
+        
+        .calendar-day {
+            aspect-ratio: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.2s;
+            border-radius: 8px;
+            font-size: 0.875rem;
+        }
+        
+        .calendar-day:hover:not(.disabled) {
+            background: rgba(255, 0, 110, 0.2);
+        }
+        
+        .calendar-day.selected {
+            background: var(--primary);
+            color: white;
+            font-weight: 600;
+        }
+        
+        .calendar-day.disabled {
+            opacity: 0.3;
+            cursor: not-allowed;
+        }
+        
+        .calendar-day.booked {
+            background: rgba(239, 68, 68, 0.2);
+            color: #ef4444;
+            position: relative;
+        }
+        
+        .calendar-day.booked::after {
+            content: '';
+            position: absolute;
+            bottom: 4px;
+            width: 4px;
+            height: 4px;
+            background: #ef4444;
+            border-radius: 50%;
+        }
+        
+        .marquee-container {
+            overflow: hidden;
+            white-space: nowrap;
+        }
+        
+        .marquee-content {
+            display: inline-block;
+            animation: marquee 20s linear infinite;
+        }
+        
+        @keyframes marquee {
+            0% { transform: translateX(0); }
+            100% { transform: translateX(-50%); }
+        }
+        
+        .testimonial-card {
+            background: linear-gradient(135deg, rgba(255,255,255,0.05) 0%, rgba(255,255,255,0.02) 100%);
+            border: 1px solid rgba(255,255,255,0.1);
+        }
+        
+        /* Media Gallery Styles */
+        .media-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 1.5rem;
+        }
+        
+        .media-item {
+            position: relative;
+            border-radius: 1rem;
+            overflow: hidden;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .media-item:hover {
+            transform: scale(1.02);
+            box-shadow: 0 20px 40px rgba(255, 0, 110, 0.3);
+        }
+        
+        .media-item img, .media-item video {
+            width: 100%;
+            height: 250px;
+            object-fit: cover;
+        }
+        
+        .media-overlay {
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(to top, rgba(0,0,0,0.8), transparent);
+            opacity: 0;
+            transition: opacity 0.3s;
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-end;
+            padding: 1.5rem;
+        }
+        
+        .media-item:hover .media-overlay {
+            opacity: 1;
+        }
+        
+        .play-button {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 60px;
+            height: 60px;
+            background: rgba(255, 0, 110, 0.9);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s;
+        }
+        
+        .media-item:hover .play-button {
+            transform: translate(-50%, -50%) scale(1.1);
+        }
+        
+        /* Lightbox */
+        .lightbox {
+            position: fixed;
+            inset: 0;
+            background: rgba(0,0,0,0.95);
+            z-index: 9999;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 2rem;
+        }
+        
+        .lightbox.active {
+            display: flex;
+        }
+        
+        .lightbox-content {
+            max-width: 90vw;
+            max-height: 90vh;
+            position: relative;
+        }
+        
+        .lightbox img, .lightbox video {
+            max-width: 100%;
+            max-height: 85vh;
+            border-radius: 1rem;
+        }
+        
+        .lightbox-close {
+            position: absolute;
+            top: -50px;
+            right: 0;
+            width: 40px;
+            height: 40px;
+            background: white/10;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .lightbox-close:hover {
+            background: rgba(255, 0, 110, 0.8);
+        }
+        
+        .lightbox-nav {
+            position: absolute;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 50px;
+            height: 50px;
+            background: rgba(255,255,255,0.1);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .lightbox-nav:hover {
+            background: rgba(255, 0, 110, 0.8);
+        }
+        
+        .lightbox-prev { left: -80px; }
+        .lightbox-next { right: -80px; }
+        
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        
+        ::-webkit-scrollbar-track {
+            background: #0a0a0a;
+        }
+        
+        ::-webkit-scrollbar-thumb {
+            background: #333;
+            border-radius: 4px;
+        }
+        
+        ::-webkit-scrollbar-thumb:hover {
+            background: var(--primary);
+        }
+        
+        .maintenance-mode {
+            position: fixed;
+            inset: 0;
+            background: #0a0a0a;
+            z-index: 9999;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .hidden {
+            display: none !important;
+        }
+    </style>
+</head>
+<body class="antialiased">
+    <!-- Maintenance Mode Overlay -->
+    <div id="maintenance-overlay" class="maintenance-mode hidden">
+        <div class="text-center p-8">
+            <div class="w-20 h-20 mx-auto mb-6 rounded-full bg-yellow-500/20 flex items-center justify-center">
+                <i data-lucide="construction" class="w-10 h-10 text-yellow-500"></i>
+            </div>
+            <h1 class="text-4xl font-bold mb-4" id="maintenance-title">Under Maintenance</h1>
+            <p class="text-gray-400 max-w-md" id="maintenance-message">We'll be back shortly. Thank you for your patience.</p>
+        </div>
+    </div>
+
+    <!-- Lightbox -->
+    <div id="lightbox" class="lightbox" onclick="closeLightbox(event)">
+        <div class="lightbox-content" onclick="event.stopPropagation()">
+            <button class="lightbox-close" onclick="closeLightbox()">
+                <i data-lucide="x" class="w-6 h-6"></i>
+            </button>
+            <button class="lightbox-nav lightbox-prev" onclick="navigateLightbox(-1)">
+                <i data-lucide="chevron-left" class="w-6 h-6"></i>
+            </button>
+            <button class="lightbox-nav lightbox-next" onclick="navigateLightbox(1)">
+                <i data-lucide="chevron-right" class="w-6 h-6"></i>
+            </button>
+            <div id="lightbox-media"></div>
+            <div id="lightbox-caption" class="text-center mt-4 text-gray-300"></div>
+        </div>
+    </div>
+
+    <!-- Navigation -->
+    <nav class="fixed top-0 w-full z-50 glass-panel border-b border-white/10">
+        <div class="max-w-7xl mx-auto px-6 py-4 flex justify-between items-center">
+            <div class="flex items-center gap-3 cursor-pointer" onclick="window.location.reload()">
+                <div class="w-10 h-10 rounded-full bg-gradient-to-br from-pink-500 to-purple-600 flex items-center justify-center font-bold text-white text-lg" id="nav-logo">C</div>
+                <span class="text-xl font-bold tracking-tight" id="nav-brand">MC CHELSEA</span>
+            </div>
+            <div class="hidden md:flex items-center gap-8">
+                <a href="#services" class="text-sm font-medium hover:text-pink-500 transition-colors" id="nav-services">Services</a>
+                <a href="#gallery" class="text-sm font-medium hover:text-pink-500 transition-colors" id="nav-gallery">Gallery</a>
+                <a href="#about" class="text-sm font-medium hover:text-pink-500 transition-colors" id="nav-about">About</a>
+                <a href="#testimonials" class="text-sm font-medium hover:text-pink-500 transition-colors" id="nav-testimonials">Testimonials</a>
+                <button onclick="scrollToBooking()" class="px-6 py-2 bg-gradient-to-r from-pink-600 to-purple-600 rounded-full text-sm font-semibold hover:shadow-lg hover:shadow-pink-500/25 transition-all transform hover:scale-105" id="nav-cta">
+                    Book Now
+                </button>
+            </div>
+            <button class="md:hidden" onclick="toggleMobileMenu()">
+                <i data-lucide="menu" class="w-6 h-6"></i>
+            </button>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <section class="relative min-h-screen flex items-center justify-center overflow-hidden grid-bg pt-20">
+        <div class="absolute inset-0 bg-gradient-to-b from-transparent via-transparent to-[#0a0a0a]"></div>
+        <div class="absolute top-20 left-10 w-72 h-72 bg-pink-500/20 rounded-full blur-3xl animate-pulse"></div>
+        <div class="absolute bottom-20 right-10 w-96 h-96 bg-purple-500/20 rounded-full blur-3xl animate-pulse" style="animation-delay: 1s;"></div>
+        
+        <div class="relative z-10 max-w-7xl mx-auto px-6 grid md:grid-cols-2 gap-12 items-center">
+            <div class="space-y-8">
+                <div class="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-white/5 border border-white/10 text-sm" id="hero-badge">
+                    <span class="w-2 h-2 rounded-full bg-green-400 animate-pulse"></span>
+                    Available for Bookings 2024
+                </div>
+                <h1 class="text-5xl md:text-7xl font-bold leading-tight" id="hero-title">
+                    Elevate Your <br>
+                    <span class="gradient-text">Event Experience</span>
+                </h1>
+                <p class="text-lg text-gray-400 max-w-lg leading-relaxed" id="hero-subtitle">
+                    Professional MC services for weddings, corporate events, parties, and special occasions. Bringing energy, elegance, and unforgettable moments to every stage.
+                </p>
+                <div class="flex flex-wrap gap-4">
+                    <button onclick="scrollToBooking()" class="px-8 py-4 bg-gradient-to-r from-pink-600 to-purple-600 rounded-full font-semibold text-lg hover:shadow-xl hover:shadow-pink-500/30 transition-all transform hover:scale-105 flex items-center gap-2" id="hero-cta-primary">
+                        <span>Check Availability</span>
+                        <i data-lucide="arrow-right" class="w-5 h-5"></i>
+                    </button>
+                    <button onclick="openShowreel()" class="px-8 py-4 glass-panel rounded-full font-semibold text-lg hover:bg-white/10 transition-all flex items-center gap-2" id="hero-cta-secondary">
+                        <i data-lucide="play" class="w-5 h-5"></i>
+                        <span>Watch Showreel</span>
+                    </button>
+                </div>
+                <div class="flex items-center gap-6 pt-4">
+                    <div class="flex -space-x-3" id="client-avatars">
+                        <img src="https://i.pravatar.cc/150?img=1" class="w-10 h-10 rounded-full border-2 border-black" alt="Client">
+                        <img src="https://i.pravatar.cc/150?img=2" class="w-10 h-10 rounded-full border-2 border-black" alt="Client">
+                        <img src="https://i.pravatar.cc/150?img=3" class="w-10 h-10 rounded-full border-2 border-black" alt="Client">
+                    </div>
+                    <div class="text-sm">
+                        <div class="font-semibold" id="social-proof-title">500+ Events Hosted</div>
+                        <div class="text-gray-500" id="social-proof-subtitle">★★★★★ 4.9/5 Rating</div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="relative">
+                <div class="relative z-10 rounded-3xl overflow-hidden shadow-2xl shadow-pink-500/20 transform hover:scale-[1.02] transition-transform duration-500 cursor-pointer" onclick="openShowreel()">
+                    <img src="https://images.unsplash.com/photo-1492684223066-81342ee5ff30?w=800&auto=format&fit=crop&q=80" alt="MC Chelsea performing" class="w-full h-[600px] object-cover" id="hero-image">
+                    <div class="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent"></div>
+                    <div class="absolute inset-0 flex items-center justify-center">
+                        <div class="w-20 h-20 rounded-full bg-pink-600/90 flex items-center justify-center backdrop-blur-sm hover:scale-110 transition-transform">
+                            <i data-lucide="play" class="w-8 h-8 text-white fill-white ml-1"></i>
+                        </div>
+                    </div>
+                    <div class="absolute bottom-6 left-6 right-6">
+                        <div class="glass-panel p-4 rounded-2xl">
+                            <div class="flex justify-between items-center">
+                                <div>
+                                    <div class="text-sm text-gray-400" id="next-available-label">Watch Showreel</div>
+                                    <div class="text-xl font-bold">See Chelsea in Action</div>
+                                </div>
+                                <div class="w-12 h-12 rounded-full bg-pink-500 flex items-center justify-center">
+                                    <i data-lucide="film" class="w-6 h-6 text-white"></i>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="absolute -top-6 -right-6 glass-panel p-4 rounded-2xl animate-bounce" style="animation-duration: 3s;">
+                    <div class="flex items-center gap-2">
+                        <i data-lucide="sparkles" class="w-5 h-5 text-yellow-400"></i>
+                        <span class="text-sm font-semibold" id="floating-badge">Premium Service</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Marquee -->
+    <div class="py-8 border-y border-white/10 bg-black/50 marquee-container">
+        <div class="marquee-content text-2xl font-bold text-gray-600 uppercase tracking-widest" id="marquee-text">
+            Weddings • Corporate Events • Private Parties • Galas • Birthdays • Festivals • Conferences •
+        </div>
+    </div>
+
+    <!-- Services Section -->
+    <section id="services" class="py-24 px-6 max-w-7xl mx-auto">
+        <div class="text-center mb-16">
+            <h2 class="text-4xl font-bold mb-4" id="services-title">Signature <span class="gradient-text">Services</span></h2>
+            <p class="text-gray-400 max-w-2xl mx-auto" id="services-subtitle">Tailored hosting experiences designed to match your event's unique vibe and energy.</p>
+        </div>
+        
+        <div class="grid md:grid-cols-3 gap-8" id="services-grid"></div>
+    </section>
+
+    <!-- Media Gallery Section -->
+    <section id="gallery" class="py-24 px-6 bg-gradient-to-b from-black to-gray-900">
+        <div class="max-w-7xl mx-auto">
+            <div class="text-center mb-16">
+                <h2 class="text-4xl font-bold mb-4" id="gallery-title">Photo & Video <span class="gradient-text">Gallery</span></h2>
+                <p class="text-gray-400 max-w-2xl mx-auto mb-8" id="gallery-subtitle">Experience the magic through our collection of unforgettable moments.</p>
+                
+                <!-- Filter Buttons -->
+                <div class="flex justify-center gap-4 flex-wrap">
+                    <button onclick="filterGallery('all')" class="gallery-filter active px-6 py-2 rounded-full bg-white/10 hover:bg-pink-600 transition-all text-sm font-medium" data-filter="all">All</button>
+                    <button onclick="filterGallery('video')" class="gallery-filter px-6 py-2 rounded-full bg-white/5 hover:bg-pink-600 transition-all text-sm font-medium text-gray-400" data-filter="video">Videos</button>
+                    <button onclick="filterGallery('photo')" class="gallery-filter px-6 py-2 rounded-full bg-white/5 hover:bg-pink-600 transition-all text-sm font-medium text-gray-400" data-filter="photo">Photos</button>
+                    <button onclick="filterGallery('wedding')" class="gallery-filter px-6 py-2 rounded-full bg-white/5 hover:bg-pink-600 transition-all text-sm font-medium text-gray-400" data-filter="wedding">Weddings</button>
+                    <button onclick="filterGallery('corporate')" class="gallery-filter px-6 py-2 rounded-full bg-white/5 hover:bg-pink-600 transition-all text-sm font-medium text-gray-400" data-filter="corporate">Corporate</button>
+                </div>
+            </div>
+            
+            <div class="media-grid" id="media-grid">
+                <!-- Media items populated by JS -->
+            </div>
+        </div>
+    </section>
+
+    <!-- Booking Section -->
+    <section id="booking-section" class="py-24 px-6 bg-gradient-to-b from-gray-900 to-black">
+        <div class="max-w-6xl mx-auto">
+            <div class="grid lg:grid-cols-2 gap-12">
+                <div class="space-y-8">
+                    <div>
+                        <h2 class="text-4xl font-bold mb-4" id="booking-title">Check <span class="gradient-text">Availability</span></h2>
+                        <p class="text-gray-400" id="booking-subtitle">Select your preferred date to see pricing and availability.</p>
+                    </div>
+                    
+                    <div class="glass-panel p-6 rounded-3xl border border-white/10">
+                        <div class="flex justify-between items-center mb-6">
+                            <button onclick="changeMonth(-1)" class="p-2 hover:bg-white/10 rounded-lg transition-colors">
+                                <i data-lucide="chevron-left" class="w-5 h-5"></i>
+                            </button>
+                            <h3 class="text-xl font-bold" id="current-month-year">February 2024</h3>
+                            <button onclick="changeMonth(1)" class="p-2 hover:bg-white/10 rounded-lg transition-colors">
+                                <i data-lucide="chevron-right" class="w-5 h-5"></i>
+                            </button>
+                        </div>
+                        
+                        <div class="grid grid-cols-7 gap-2 mb-2 text-center text-sm text-gray-500 font-medium">
+                            <div>Sun</div><div>Mon</div><div>Tue</div><div>Wed</div><div>Thu</div><div>Fri</div><div>Sat</div>
+                        </div>
+                        <div id="calendar-grid" class="grid grid-cols-7 gap-2"></div>
+                        
+                        <div class="flex gap-4 mt-6 text-sm">
+                            <div class="flex items-center gap-2">
+                                <div class="w-3 h-3 rounded-full bg-pink-600"></div>
+                                <span class="text-gray-400">Selected</span>
+                            </div>
+                            <div class="flex items-center gap-2">
+                                <div class="w-3 h-3 rounded-full bg-red-500/50"></div>
+                                <span class="text-gray-400">Booked</span>
+                            </div>
+                            <div class="flex items-center gap-2">
+                                <div class="w-3 h-3 rounded-full bg-white/10"></div>
+                                <span class="text-gray-400">Available</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-4">
+                        <div class="glass-panel p-6 rounded-2xl border border-white/10 text-center">
+                            <div class="text-3xl font-bold gradient-text mb-1" id="stat-views">1,247</div>
+                            <div class="text-sm text-gray-500" id="stat-views-label">Profile Views This Week</div>
+                        </div>
+                        <div class="glass-panel p-6 rounded-2xl border border-white/10 text-center">
+                            <div class="text-3xl font-bold gradient-text mb-1" id="stat-bookings">12</div>
+                            <div class="text-sm text-gray-500" id="stat-bookings-label">Bookings This Month</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="glass-panel p-8 rounded-3xl border border-white/10 h-fit sticky top-24">
+                    <h3 class="text-2xl font-bold mb-6" id="form-title">Request Booking</h3>
+                    <form id="booking-form" class="space-y-6" onsubmit="handleBooking(event)">
+                        <div class="grid grid-cols-2 gap-4">
+                            <div>
+                                <label class="block text-sm font-medium text-gray-400 mb-2" id="label-firstname">First Name</label>
+                                <input type="text" name="firstName" required class="w-full px-4 py-3 bg-white/5 border border-white/10 rounded-xl focus:outline-none focus:border-pink-500 transition-colors text-white" placeholder="John">
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-gray-400 mb-2" id="label-lastname">Last Name</label>
+                                <input type="text" name="lastName" required class="w-full px-4 py-3 bg-white/5 border border-white/10 rounded-xl focus:outline-none focus:border-pink-500 transition-colors text-white" placeholder="Doe">
+                            </div>
+                        </div>
+                        
+                        <div>
+                            <label class="block text-sm font-medium text-gray-400 mb-2" id="label-email">Email Address</label>
+                            <input type="email" name="email" required class="w-full px-4 py-3 bg-white/5 border border-white/10 rounded-xl focus:outline-none focus:border-pink-500 transition-colors text-white" placeholder="john@example.com">
+                        </div>
+                        
+                        <div>
+                            <label class="block text-sm font-medium text-gray-400 mb-2" id="label-eventtype">Event Type</label>
+                            <select id="event-type" name="eventType" required class="w-full px-4 py-3 bg-white/5 border border-white/10 rounded-xl focus:outline-none focus:border-pink-500 transition-colors text-white" onchange="updatePricing()">
+                                <option value="" disabled selected>Select event type</option>
+                            </select>
+                        </div>
+                        
+                        <div>
+                            <label class="block text-sm font-medium text-gray-400 mb-2" id="label-date">Selected Date</label>
+                            <input type="text" id="selected-date-display" readonly class="w-full px-4 py-3 bg-white/5 border border-pink-500/50 rounded-xl text-pink-400 font-semibold" value="Please select a date">
+                        </div>
+                        
+                        <div class="p-4 bg-white/5 rounded-xl border border-white/10" id="pricing-box">
+                            <div class="flex justify-between items-center mb-2">
+                                <span class="text-gray-400" id="price-base-label">Base Rate</span>
+                                <span class="font-semibold" id="price-base">$0</span>
+                            </div>
+                            <div class="flex justify-between items-center mb-2">
+                                <span class="text-gray-400" id="price-fee-label">Service Fee</span>
+                                <span class="font-semibold" id="price-fee">$50</span>
+                            </div>
+                            <div class="border-t border-white/10 pt-2 flex justify-between items-center">
+                                <span class="font-bold" id="price-total-label">Total Estimate</span>
+                                <span class="text-2xl font-bold gradient-text" id="price-total">$0</span>
+                            </div>
+                        </div>
+                        
+                        <button type="submit" id="submit-btn" class="w-full py-4 bg-gradient-to-r from-pink-600 to-purple-600 rounded-xl font-bold text-lg hover:shadow-xl hover:shadow-pink-500/30 transition-all transform hover:scale-[1.02] disabled:opacity-50 disabled:cursor-not-allowed" disabled>
+                            Request Booking
+                        </button>
+                        
+                        <p class="text-xs text-center text-gray-500" id="form-disclaimer">
+                            You won't be charged yet. We'll confirm availability within 24 hours.
+                        </p>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Testimonials Section -->
+    <section id="testimonials" class="py-24 px-6 max-w-7xl mx-auto">
+        <h2 class="text-4xl font-bold text-center mb-16" id="testimonials-title">Client <span class="gradient-text">Love</span></h2>
+        <div class="grid md:grid-cols-3 gap-8" id="testimonials-grid"></div>
+    </section>
+
+    <!-- About Section -->
+    <section id="about" class="py-24 px-6 bg-gradient-to-b from-gray-900 to-black">
+        <div class="max-w-4xl mx-auto text-center">
+            <h2 class="text-4xl font-bold mb-8" id="about-title">About <span class="gradient-text">Chelsea</span></h2>
+            <p class="text-lg text-gray-400 leading-relaxed mb-8" id="about-content">
+                With over 10 years of experience in event hosting, Chelsea brings a unique blend of professionalism, wit, and warmth to every occasion. 
+                From intimate gatherings to corporate galas, her ability to read the room and adapt her style ensures every event is memorable.
+            </p>
+            <div class="grid grid-cols-3 gap-8 max-w-2xl mx-auto">
+                <div class="text-center">
+                    <div class="text-4xl font-bold gradient-text mb-2" id="stat-years">10+</div>
+                    <div class="text-sm text-gray-500" id="stat-years-label">Years Experience</div>
+                </div>
+                <div class="text-center">
+                    <div class="text-4xl font-bold gradient-text mb-2" id="stat-events">500+</div>
+                    <div class="text-sm text-gray-500" id="stat-events-label">Events Hosted</div>
+                </div>
+                <div class="text-center">
+                    <div class="text-4xl font-bold gradient-text mb-2" id="stat-rating">4.9</div>
+                    <div class="text-sm text-gray-500" id="stat-rating-label">Average Rating</div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="border-t border-white/10 py-12 px-6">
+        <div class="max-w-7xl mx-auto flex flex-col md:flex-row justify-between items-center gap-6">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-full bg-gradient-to-br from-pink-500 to-purple-600 flex items-center justify-center font-bold text-white" id="footer-logo">C</div>
+                <span class="text-xl font-bold" id="footer-brand">MC CHELSEA</span>
+            </div>
+            <div class="text-gray-500 text-sm" id="footer-copyright">© 2024 MC Chelsea. All rights reserved.</div>
+            <div class="flex gap-6">
+                <a href="#" class="text-gray-400 hover:text-pink-500 transition-colors"><i data-lucide="instagram" class="w-5 h-5"></i></a>
+                <a href="#" class="text-gray-400 hover:text-pink-500 transition-colors"><i data-lucide="twitter" class="w-5 h-5"></i></a>
+                <a href="#" class="text-gray-400 hover:text-pink-500 transition-colors"><i data-lucide="youtube" class="w-5 h-5"></i></a>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Toast -->
+    <div id="toast" class="fixed bottom-6 right-6 transform translate-y-20 opacity-0 transition-all duration-300 z-50">
+        <div class="glass-panel px-6 py-4 rounded-xl border border-white/20 shadow-2xl flex items-center gap-3">
+            <div id="toast-icon" class="w-8 h-8 rounded-full bg-green-500/20 flex items-center justify-center">
+                <i data-lucide="check" class="w-4 h-4 text-green-500"></i>
+            </div>
+            <div>
+                <div id="toast-title" class="font-semibold">Success</div>
+                <div id="toast-message" class="text-sm text-gray-400">Operation completed successfully</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- JAVASCRIPT -->
+    <script>
+        // ==========================================
+        // DATA MANAGER
+        // ==========================================
+        
+        const DataManager = {
+            defaults: {
+                content: {
+                    nav: { logo: "C", brand: "MC CHELSEA", services: "Services", gallery: "Gallery", about: "About", testimonials: "Testimonials", cta: "Book Now" },
+                    hero: {
+                        badge: "Available for Bookings 2024",
+                        title: "Elevate Your \nEvent Experience",
+                        subtitle: "Professional MC services for weddings, corporate events, parties, and special occasions. Bringing energy, elegance, and unforgettable moments to every stage.",
+                        ctaPrimary: "Check Availability",
+                        ctaSecondary: "Watch Showreel",
+                        image: "https://images.unsplash.com/photo-1492684223066-81342ee5ff30?w=800&auto=format&fit=crop&q=80",
+                        floatingBadge: "Premium Service"
+                    },
+                    gallery: {
+                        title: "Photo & Video <span class='gradient-text'>Gallery</span>",
+                        subtitle: "Experience the magic through our collection of unforgettable moments."
+                    },
+                    socialProof: { title: "500+ Events Hosted", subtitle: "★★★★★ 4.9/5 Rating" },
+                    marquee: "Weddings • Corporate Events • Private Parties • Galas • Birthdays • Festivals • Conferences •",
+                    services: {
+                        title: "Signature <span class='gradient-text'>Services</span>",
+                        subtitle: "Tailored hosting experiences designed to match your event's unique vibe and energy."
+                    },
+                    booking: {
+                        title: "Check <span class='gradient-text'>Availability</span>",
+                        subtitle: "Select your preferred date to see pricing and availability.",
+                        formTitle: "Request Booking",
+                        labels: { firstName: "First Name", lastName: "Last Name", email: "Email Address", eventType: "Event Type", date: "Selected Date" },
+                        priceLabels: { base: "Base Rate", fee: "Service Fee", total: "Total Estimate" },
+                        disclaimer: "You won't be charged yet. We'll confirm availability within 24 hours.",
+                        stats: { views: "Profile Views This Week", bookings: "Bookings This Month" }
+                    },
+                    testimonials: { title: "Client <span class='gradient-text'>Love</span>" },
+                    about: {
+                        title: "About <span class='gradient-text'>Chelsea</span>",
+                        content: "With over 10 years of experience in event hosting, Chelsea brings a unique blend of professionalism, wit, and warmth to every occasion. From intimate gatherings to corporate galas, her ability to read the room and adapt her style ensures every event is memorable.",
+                        stats: {
+                            years: { value: "10+", label: "Years Experience" },
+                            events: { value: "500+", label: "Events Hosted" },
+                            rating: { value: "4.9", label: "Average Rating" }
+                        }
+                    },
+                    footer: { copyright: "© 2024 MC Chelsea. All rights reserved." },
+                    maintenance: { title: "Under Maintenance", message: "We'll be back shortly. Thank you for your patience." }
+                },
+                services: [
+                    { id: 1, icon: "heart", title: "Wedding MC", description: "From intimate ceremonies to grand receptions, creating magical moments that last a lifetime.", features: ["Ceremony coordination", "Reception hosting", "Custom scripting"], price: 800, color: "from-pink-500 to-rose-600", active: true },
+                    { id: 2, icon: "briefcase", title: "Corporate Events", description: "Professional hosting for conferences, product launches, and company celebrations.", features: ["Brand integration", "Audience engagement", "Bilingual options"], price: 1200, color: "from-purple-500 to-indigo-600", active: true },
+                    { id: 3, icon: "party-popper", title: "Private Parties", description: "Birthdays, anniversaries, and celebrations that need that extra spark of energy.", features: ["Interactive games", "Music coordination", "Photo opportunities"], price: 500, color: "from-blue-500 to-cyan-600", active: true }
+                ],
+                testimonials: [
+                    { id: 1, name: "Sarah Johnson", role: "Wedding Client", content: "Chelsea made our wedding absolutely magical. Her energy was infectious and she kept everything running smoothly. Our guests are still talking about her!", rating: 5, avatar: 5 },
+                    { id: 2, name: "David Chen", role: "TechCorp Events", content: "Professional, punctual, and incredibly talented. Chelsea elevated our product launch event beyond expectations. Highly recommend for any corporate function.", rating: 5, avatar: 8 },
+                    { id: 3, name: "Emma Thompson", role: "Private Party", content: "Best decision we made for our anniversary party! Chelsea knew exactly how to read the room and keep the energy up all night. Book her now!", rating: 5, avatar: 9 }
+                ],
+                media: [
+                    {
+                        id: 1,
+                        type: "video",
+                        url: "https://images.unsplash.com/photo-1519741497674-611481863552?w=800&auto=format&fit=crop&q=80",
+                        thumbnail: "https://images.unsplash.com/photo-1519741497674-611481863552?w=800&auto=format&fit=crop&q=80",
+                        title: "Wedding Highlights 2024",
+                        description: "Beautiful summer wedding reception",
+                        category: "wedding",
+                        featured: true
+                    },
+                    {
+                        id: 2,
+                        type: "photo",
+                        url: "https://images.unsplash.com/photo-1511795409834-ef04bbd61622?w=800&auto=format&fit=crop&q=80",
+                        title: "Corporate Gala",
+                        description: "Annual tech awards ceremony",
+                        category: "corporate",
+                        featured: true
+                    },
+                    {
+                        id: 3,
+                        type: "photo",
+                        url: "https://images.unsplash.com/photo-1530023367847-a683933f4172?w=800&auto=format&fit=crop&q=80",
+                        title: "Birthday Celebration",
+                        description: "50th birthday party hosting",
+                        category: "private",
+                        featured: false
+                    },
+                    {
+                        id: 4,
+                        type: "video",
+                        url: "https://images.unsplash.com/photo-1464366400600-7168b8af9bc3?w=800&auto=format&fit=crop&q=80",
+                        thumbnail: "https://images.unsplash.com/photo-1464366400600-7168b8af9bc3?w=800&auto=format&fit=crop&q=80",
+                        title: "Festival Stage",
+                        description: "Main stage hosting at Summer Fest",
+                        category: "corporate",
+                        featured: true
+                    },
+                    {
+                        id: 5,
+                        type: "photo",
+                        url: "https://images.unsplash.com/photo-1520854221256-17451cc330e7?w=800&auto=format&fit=crop&q=80",
+                        title: "Intimate Wedding",
+                        description: "Beach ceremony coordination",
+                        category: "wedding",
+                        featured: false
+                    },
+                    {
+                        id: 6,
+                        type: "photo",
+                        url: "https://images.unsplash.com/photo-1470225620780-dba8ba36b745?w=800&auto=format&fit=crop&q=80",
+                        title: "New Year's Eve",
+                        description: "Countdown celebration hosting",
+                        category: "private",
+                        featured: true
+                    }
+                ],
+                events: [],
+                bookings: [],
+                settings: { acceptBookings: true, showPricing: true, autoConfirm: false, maintenanceMode: false },
+                pricing: { wedding: 800, corporate: 1200, private: 500, other: 700 },
+                blockedDates: [],
+                stats: { views: 1247, viewsToday: 45, lastUpdated: new Date().toISOString() }
+            },
+
+            init() {
+                if (!localStorage.getItem('mc_chelsea_data')) {
+                    this.resetToDefaults();
+                }
+            },
+
+            getAll() {
+                return JSON.parse(localStorage.getItem('mc_chelsea_data') || '{}');
+            },
+
+            saveAll(data) {
+                localStorage.setItem('mc_chelsea_data', JSON.stringify(data));
+                window.dispatchEvent(new StorageEvent('storage', { key: 'mc_chelsea_data' }));
+            },
+
+            get(key) {
+                const data = this.getAll();
+                return data[key] !== undefined ? data[key] : this.defaults[key];
+            },
+
+            update(key, value) {
+                const data = this.getAll();
+                data[key] = value;
+                data.lastUpdated = new Date().toISOString();
+                this.saveAll(data);
+            },
+
+            resetToDefaults() {
+                this.saveAll({ ...this.defaults, initialized: true, version: "1.0" });
+            },
+
+            addBooking(booking) {
+                const bookings = this.get('bookings');
+                booking.id = Date.now();
+                booking.createdAt = new Date().toISOString();
+                bookings.unshift(booking);
+                this.update('bookings', bookings);
+                return booking;
+            },
+
+            addMedia(media) {
+                const items = this.get('media');
+                media.id = Date.now();
+                items.push(media);
+                this.update('media', items);
+                return media;
+            },
+
+            updateMedia(id, updates) {
+                const items = this.get('media');
+                const index = items.findIndex(m => m.id === id);
+                if (index !== -1) {
+                    items[index] = { ...items[index], ...updates };
+                    this.update('media', items);
+                    return items[index];
+                }
+                return null;
+            },
+
+            deleteMedia(id) {
+                const items = this.get('media').filter(m => m.id !== id);
+                this.update('media', items);
+            },
+
+            incrementViews() {
+                const stats = this.get('stats');
+                stats.views++;
+                const lastUpdate = new Date(stats.lastUpdated);
+                const now = new Date();
+                if (lastUpdate.getDate() !== now.getDate()) {
+                    stats.viewsToday = 0;
+                }
+                stats.viewsToday++;
+                stats.lastUpdated = now.toISOString();
+                this.update('stats', stats);
+                return stats;
+            }
+        };
+
+        // ==========================================
+        // CLIENT APP
+        // ==========================================
+
+        const ClientApp = {
+            state: {
+                currentDate: new Date(),
+                selectedDate: null,
+                currentFilter: 'all',
+                lightboxIndex: 0,
+                mediaItems: []
+            },
+
+            init() {
+                DataManager.init();
+                this.loadContent();
+                this.renderServices();
+                this.renderTestimonials();
+                this.renderCalendar();
+                this.renderGallery();
+                this.checkMaintenanceMode();
+                DataManager.incrementViews();
+                
+                window.addEventListener('storage', () => location.reload());
+            },
+
+            loadContent() {
+                const content = DataManager.get('content');
+                const settings = DataManager.get('settings');
+                
+                const setText = (id, text) => {
+                    const el = document.getElementById(id);
+                    if (el) el.textContent = text;
+                };
+                
+                const setHTML = (id, html) => {
+                    const el = document.getElementById(id);
+                    if (el) el.innerHTML = html;
+                };
+
+                setText('nav-logo', content.nav.logo);
+                setText('nav-brand', content.nav.brand);
+                setText('nav-services', content.nav.services);
+                setText('nav-gallery', content.nav.gallery);
+                setText('nav-about', content.nav.about);
+                setText('nav-testimonials', content.nav.testimonials);
+                setText('nav-cta', content.nav.cta);
+                
+                setHTML('hero-badge', `<span class="w-2 h-2 rounded-full bg-green-400 animate-pulse"></span> ${content.hero.badge}`);
+                setHTML('hero-title', content.hero.title.replace(/\n/g, '<br>'));
+                setText('hero-subtitle', content.hero.subtitle);
+                
+                const ctaPrimary = document.getElementById('hero-cta-primary');
+                if (ctaPrimary) ctaPrimary.querySelector('span').textContent = content.hero.ctaPrimary;
+                
+                const ctaSecondary = document.getElementById('hero-cta-secondary');
+                if (ctaSecondary) ctaSecondary.querySelector('span').textContent = content.hero.ctaSecondary;
+                
+                const heroImg = document.getElementById('hero-image');
+                if (heroImg) heroImg.src = content.hero.image;
+                
+                setText('floating-badge', content.hero.floatingBadge);
+                setText('social-proof-title', content.socialProof.title);
+                setText('social-proof-subtitle', content.socialProof.subtitle);
+                setText('marquee-text', content.marquee);
+                
+                setHTML('gallery-title', content.gallery.title);
+                setText('gallery-subtitle', content.gallery.subtitle);
+                
+                setHTML('services-title', content.services.title);
+                setText('services-subtitle', content.services.subtitle);
+                
+                setHTML('booking-title', content.booking.title);
+                setText('booking-subtitle', content.booking.subtitle);
+                setText('form-title', content.booking.formTitle);
+                setText('label-firstname', content.booking.labels.firstName);
+                setText('label-lastname', content.booking.labels.lastName);
+                setText('label-email', content.booking.labels.email);
+                setText('label-eventtype', content.booking.labels.eventType);
+                setText('label-date', content.booking.labels.date);
+                setText('price-base-label', content.booking.priceLabels.base);
+                setText('price-fee-label', content.booking.priceLabels.fee);
+                setText('price-total-label', content.booking.priceLabels.total);
+                setText('form-disclaimer', content.booking.disclaimer);
+                setText('stat-views-label', content.booking.stats.views);
+                setText('stat-bookings-label', content.booking.stats.bookings);
+                
+                setHTML('testimonials-title', content.testimonials.title);
+                
+                setHTML('about-title', content.about.title);
+                setText('about-content', content.about.content);
+                setText('stat-years', content.about.stats.years.value);
+                setText('stat-years-label', content.about.stats.years.label);
+                setText('stat-events', content.about.stats.events.value);
+                setText('stat-events-label', content.about.stats.events.label);
+                setText('stat-rating', content.about.stats.rating.value);
+                setText('stat-rating-label', content.about.stats.rating.label);
+                
+                setText('footer-logo', content.nav.logo);
+                setText('footer-brand', content.nav.brand);
+                setText('footer-copyright', content.footer.copyright);
+                
+                setText('maintenance-title', content.maintenance.title);
+                setText('maintenance-message', content.maintenance.message);
+                
+                if (!settings.showPricing) {
+                    const pricingBox = document.getElementById('pricing-box');
+                    if (pricingBox) pricingBox.style.display = 'none';
+                }
+                
+                const stats = DataManager.get('stats');
+                setText('stat-views', stats.views.toLocaleString());
+                setText('stat-bookings', DataManager.get('bookings').filter(b => b.status !== 'cancelled').length);
+            },
+
+            renderServices() {
+                const services = DataManager.get('services').filter(s => s.active);
+                const container = document.getElementById('services-grid');
+                const showPricing = DataManager.get('settings').showPricing;
+                
+                if (!container) return;
+                
+                container.innerHTML = services.map(service => `
+                    <div class="booking-card glass-panel p-8 rounded-3xl border border-white/10 relative overflow-hidden group">
+                        <div class="absolute top-0 right-0 w-32 h-32 bg-gradient-to-br ${service.color} opacity-10 rounded-full blur-3xl group-hover:opacity-20 transition-all"></div>
+                        <div class="w-14 h-14 rounded-2xl bg-gradient-to-br ${service.color} flex items-center justify-center mb-6">
+                            <i data-lucide="${service.icon}" class="w-7 h-7 text-white"></i>
+                        </div>
+                        <h3 class="text-2xl font-bold mb-3">${service.title}</h3>
+                        <p class="text-gray-400 mb-6">${service.description}</p>
+                        <ul class="space-y-2 text-sm text-gray-300 mb-6">
+                            ${service.features.map(f => `
+                                <li class="flex items-center gap-2">
+                                    <i data-lucide="check" class="w-4 h-4 text-pink-500"></i>
+                                    ${f}
+                                </li>
+                            `).join('')}
+                        </ul>
+                        ${showPricing ? `<div class="text-2xl font-bold gradient-text">From $${service.price}</div>` : ''}
+                    </div>
+                `).join('');
+                
+                const select = document.getElementById('event-type');
+                if (select) {
+                    select.innerHTML = '<option value="" disabled selected>Select event type</option>' +
+                        services.map(s => `<option value="${s.title.toLowerCase().replace(/\s+/g, '_')}">${s.title}</option>`).join('');
+                }
+                
+                if (window.lucide) lucide.createIcons();
+            },
+
+            renderTestimonials() {
+                const testimonials = DataManager.get('testimonials');
+                const container = document.getElementById('testimonials-grid');
+                
+                if (!container) return;
+                
+                container.innerHTML = testimonials.map(t => `
+                    <div class="testimonial-card p-8 rounded-3xl">
+                        <div class="flex gap-1 mb-4">
+                            ${Array(5).fill(0).map((_, i) => `
+                                <i data-lucide="star" class="w-5 h-5 ${i < t.rating ? 'text-yellow-400 fill-yellow-400' : 'text-gray-600'}"></i>
+                            `).join('')}
+                        </div>
+                        <p class="text-gray-300 mb-6">"${t.content}"</p>
+                        <div class="flex items-center gap-3">
+                            <img src="https://i.pravatar.cc/150?img=${t.avatar}" class="w-12 h-12 rounded-full" alt="${t.name}">
+                            <div>
+                                <div class="font-semibold">${t.name}</div>
+                                <div class="text-sm text-gray-500">${t.role}</div>
+                            </div>
+                        </div>
+                    </div>
+                `).join('');
+                
+                if (window.lucide) lucide.createIcons();
+            },
+
+            renderCalendar() {
+                const year = this.state.currentDate.getFullYear();
+                const month = this.state.currentDate.getMonth();
+                const monthNames = ["January", "February", "March", "April", "May", "June",
+                    "July", "August", "September", "October", "November", "December"];
+                
+                const monthYearEl = document.getElementById('current-month-year');
+                if (monthYearEl) monthYearEl.textContent = `${monthNames[month]} ${year}`;
+                
+                const firstDay = new Date(year, month, 1).getDay();
+                const daysInMonth = new Date(year, month + 1, 0).getDate();
+                const bookings = DataManager.get('bookings');
+                const blockedDates = DataManager.get('blockedDates');
+                
+                const grid = document.getElementById('calendar-grid');
+                if (!grid) return;
+                
+                let html = '';
+                
+                for (let i = 0; i < firstDay; i++) {
+                    html += '<div class="calendar-day disabled"></div>';
+                }
+                
+                for (let i = 1; i <= daysInMonth; i++) {
+                    const dateStr = `${year}-${String(month + 1).padStart(2, '0')}-${String(i).padStart(2, '0')}`;
+                    const isBlocked = blockedDates.includes(dateStr);
+                    const hasBooking = bookings.some(b => b.date === dateStr && b.status !== 'cancelled');
+                    const isSelected = this.state.selectedDate === dateStr;
+                    const isPast = new Date(dateStr) < new Date().setHours(0,0,0,0);
+                    
+                    let className = 'calendar-day';
+                    if (isSelected) className += ' selected';
+                    else if (hasBooking) className += ' booked';
+                    else if (isBlocked || isPast) className += ' disabled';
+                    
+                    const clickHandler = (isBlocked || isPast || hasBooking) ? '' : `onclick="window.selectDate('${dateStr}')"`;
+                    
+                    html += `<div class="${className}" ${clickHandler}>${i}</div>`;
+                }
+                
+                grid.innerHTML = html;
+            },
+
+            renderGallery() {
+                const allMedia = DataManager.get('media');
+                this.state.mediaItems = this.state.currentFilter === 'all' 
+                    ? allMedia 
+                    : allMedia.filter(m => m.type === this.state.currentFilter || m.category === this.state.currentFilter);
+                
+                const container = document.getElementById('media-grid');
+                if (!container) return;
+                
+                if (this.state.mediaItems.length === 0) {
+                    container.innerHTML = '<div class="text-center text-gray-500 col-span-full py-12">No media items found</div>';
+                    return;
+                }
+                
+                container.innerHTML = this.state.mediaItems.map((item, index) => `
+                    <div class="media-item group" onclick="openLightbox(${index})">
+                        ${item.type === 'video' ? `
+                            <div class="relative">
+                                <img src="${item.thumbnail || item.url}" alt="${item.title}" class="w-full h-[250px] object-cover rounded-2xl">
+                                <div class="play-button">
+                                    <i data-lucide="play" class="w-6 h-6 text-white fill-white ml-1"></i>
+                                </div>
+                            </div>
+                        ` : `
+                            <img src="${item.url}" alt="${item.title}" class="w-full h-[250px] object-cover rounded-2xl">
+                        `}
+                        <div class="media-overlay rounded-2xl">
+                            <h3 class="font-bold text-lg mb-1">${item.title}</h3>
+                            <p class="text-sm text-gray-300">${item.description || ''}</p>
+                            <div class="flex items-center gap-2 mt-2">
+                                <span class="text-xs px-2 py-1 rounded-full bg-white/20 capitalize">${item.category}</span>
+                                <span class="text-xs text-gray-400 capitalize">${item.type}</span>
+                            </div>
+                        </div>
+                    </div>
+                `).join('');
+                
+                if (window.lucide) lucide.createIcons();
+            },
+
+            checkMaintenanceMode() {
+                if (DataManager.get('settings').maintenanceMode) {
+                    const overlay = document.getElementById('maintenance-overlay');
+                    if (overlay) overlay.classList.remove('hidden');
+                }
+            },
+
+            showToast(message, type = 'success') {
+                const toast = document.getElementById('toast');
+                if (!toast) {
+                    alert(message);
+                    return;
+                }
+                
+                const icon = document.getElementById('toast-icon');
+                const title = document.getElementById('toast-title');
+                const msg = document.getElementById('toast-message');
+                
+                title.textContent = type === 'success' ? 'Success' : 'Error';
+                msg.textContent = message;
+                
+                if (type === 'error') {
+                    icon.className = 'w-8 h-8 rounded-full bg-red-500/20 flex items-center justify-center';
+                    icon.innerHTML = '<i data-lucide="x" class="w-4 h-4 text-red-500"></i>';
+                } else {
+                    icon.className = 'w-8 h-8 rounded-full bg-green-500/20 flex items-center justify-center';
+                    icon.innerHTML = '<i data-lucide="check" class="w-4 h-4 text-green-500"></i>';
+                }
+                
+                if (window.lucide) lucide.createIcons();
+                
+                toast.classList.remove('translate-y-20', 'opacity-0');
+                setTimeout(() => {
+                    toast.classList.add('translate-y-20', 'opacity-0');
+                }, 3000);
+            }
+        };
+
+        // ==========================================
+        // GLOBAL FUNCTIONS
+        // ==========================================
+
+        window.changeMonth = function(delta) {
+            ClientApp.state.currentDate.setMonth(ClientApp.state.currentDate.getMonth() + delta);
+            ClientApp.renderCalendar();
+        };
+
+        window.selectDate = function(dateStr) {
+            if (!DataManager.get('settings').acceptBookings) {
+                ClientApp.showToast('Bookings are currently disabled', 'error');
+                return;
+            }
+            
+            ClientApp.state.selectedDate = dateStr;
+            const display = document.getElementById('selected-date-display');
+            if (display) {
+                display.value = new Date(dateStr).toLocaleDateString('en-US', { 
+                    weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' 
+                });
+            }
+            
+            const submitBtn = document.getElementById('submit-btn');
+            if (submitBtn) submitBtn.disabled = false;
+            
+            ClientApp.renderCalendar();
+            updatePricing();
+        };
+
+        window.updatePricing = function() {
+            const typeSelect = document.getElementById('event-type');
+            if (!typeSelect || !ClientApp.state.selectedDate) return;
+            
+            const type = typeSelect.value;
+            if (!type) return;
+            
+            const services = DataManager.get('services');
+            const pricing = DataManager.get('pricing');
+            
+            let basePrice = pricing.other || 700;
+            const service = services.find(s => s.title.toLowerCase().replace(/\s+/g, '_') === type);
+            if (service) basePrice = service.price;
+            else if (pricing[type]) basePrice = pricing[type];
+            
+            const isWeekend = new Date(ClientApp.state.selectedDate).getDay() % 6 === 0;
+            const finalBase = Math.round(basePrice * (isWeekend ? 1.2 : 1));
+            
+            const baseEl = document.getElementById('price-base');
+            const totalEl = document.getElementById('price-total');
+            
+            if (baseEl) baseEl.textContent = `$${finalBase}`;
+            if (totalEl) totalEl.textContent = `$${finalBase + 50}`;
+        };
+
+        window.handleBooking = function(e) {
+            e.preventDefault();
+            
+            if (!DataManager.get('settings').acceptBookings) {
+                ClientApp.showToast('Bookings are currently disabled', 'error');
+                return;
+            }
+            
+            if (!ClientApp.state.selectedDate) {
+                ClientApp.showToast('Please select a date first', 'error');
+                return;
+            }
+            
+            const formData = new FormData(e.target);
+            const eventTypeSelect = document.getElementById('event-type');
+            const selectedText = eventTypeSelect ? eventTypeSelect.options[eventTypeSelect.selectedIndex].text : 'Event';
+            
+            const totalEl = document.getElementById('price-total');
+            const amount = totalEl ? parseInt(totalEl.textContent.replace('$', '')) : 0;
+            
+            const newBooking = {
+                client: `${formData.get('firstName')} ${formData.get('lastName')}`,
+                firstName: formData.get('firstName'),
+                lastName: formData.get('lastName'),
+                email: formData.get('email'),
+                type: eventTypeSelect ? eventTypeSelect.value : 'other',
+                typeDisplay: selectedText,
+                date: ClientApp.state.selectedDate,
+                status: DataManager.get('settings').autoConfirm ? 'confirmed' : 'pending',
+                amount: amount,
+                avatar: Math.floor(Math.random() * 70) + 1
+            };
+            
+            DataManager.addBooking(newBooking);
+            
+            ClientApp.showToast(DataManager.get('settings').autoConfirm ? 'Booking confirmed!' : 'Request submitted! Chelsea will review shortly.');
+            e.target.reset();
+            ClientApp.state.selectedDate = null;
+            
+            const dateDisplay = document.getElementById('selected-date-display');
+            if (dateDisplay) dateDisplay.value = 'Please select a date';
+            
+            const submitBtn = document.getElementById('submit-btn');
+            if (submitBtn) submitBtn.disabled = true;
+            
+            ClientApp.renderCalendar();
+        };
+
+        window.filterGallery = function(filter) {
+            ClientApp.state.currentFilter = filter;
+            
+            // Update button styles
+            document.querySelectorAll('.gallery-filter').forEach(btn => {
+                if (btn.dataset.filter === filter) {
+                    btn.classList.add('active', 'bg-white/10');
+                    btn.classList.remove('text-gray-400');
+                } else {
+                    btn.classList.remove('active', 'bg-white/10');
+                    btn.classList.add('text-gray-400');
+                }
+            });
+            
+            ClientApp.renderGallery();
+        };
+
+        window.openLightbox = function(index) {
+            ClientApp.state.lightboxIndex = index;
+            const item = ClientApp.state.mediaItems[index];
+            if (!item) return;
+            
+            const lightbox = document.getElementById('lightbox');
+            const mediaContainer = document.getElementById('lightbox-media');
+            const caption = document.getElementById('lightbox-caption');
+            
+            if (item.type === 'video') {
+                mediaContainer.innerHTML = `
+                    <video controls autoplay class="max-w-full max-h-[85vh] rounded-2xl">
+                        <source src="${item.url}" type="video/mp4">
+                        Your browser does not support the video tag.
+                    </video>
+                `;
+            } else {
+                mediaContainer.innerHTML = `<img src="${item.url}" alt="${item.title}" class="max-w-full max-h-[85vh] rounded-2xl">`;
+            }
+            
+            caption.innerHTML = `<h3 class="text-xl font-bold mb-1">${item.title}</h3><p class="text-gray-400">${item.description || ''}</p>`;
+            
+            lightbox.classList.add('active');
+            document.body.style.overflow = 'hidden';
+        };
+
+        window.closeLightbox = function(e) {
+            if (e && e.target !== e.currentTarget) return;
+            
+            const lightbox = document.getElementById('lightbox');
+            const mediaContainer = document.getElementById('lightbox-media');
+            
+            lightbox.classList.remove('active');
+            document.body.style.overflow = '';
+            
+            // Stop video if playing
+            const video = mediaContainer.querySelector('video');
+            if (video) {
+                video.pause();
+                video.src = '';
+            }
+        };
+
+        window.navigateLightbox = function(direction) {
+            const newIndex = ClientApp.state.lightboxIndex + direction;
+            if (newIndex >= 0 && newIndex < ClientApp.state.mediaItems.length) {
+                // Stop current media
+                const mediaContainer = document.getElementById('lightbox-media');
+                const video = mediaContainer.querySelector('video');
+                if (video) {
+                    video.pause();
+                    video.src = '';
+                }
+                
+                openLightbox(newIndex);
+            }
+        };
+
+        window.openShowreel = function() {
+            // Open featured video or first video
+            const media = DataManager.get('media');
+            const featuredVideo = media.find(m => m.type === 'video' && m.featured) || media.find(m => m.type === 'video');
+            
+            if (featuredVideo) {
+                const index = ClientApp.state.mediaItems.findIndex(m => m.id === featuredVideo.id);
+                if (index !== -1) {
+                    openLightbox(index);
+                } else {
+                    // If filtered out, temporarily show all
+                    filterGallery('all');
+                    setTimeout(() => {
+                        const newIndex = ClientApp.state.mediaItems.findIndex(m => m.id === featuredVideo.id);
+                        if (newIndex !== -1) openLightbox(newIndex);
+                    }, 100);
+                }
+            } else {
+                ClientApp.showToast('No showreel available yet');
+            }
+        };
+
+        window.scrollToBooking = function() {
+            const section = document.getElementById('booking-section');
+            if (section) section.scrollIntoView({ behavior: 'smooth' });
+        };
+
+        window.toggleMobileMenu = function() {
+            ClientApp.showToast('Mobile menu - please use desktop for full features');
+        };
+
+        // Keyboard navigation for lightbox
+        document.addEventListener('keydown', function(e) {
+            const lightbox = document.getElementById('lightbox');
+            if (!lightbox.classList.contains('active')) return;
+            
+            if (e.key === 'Escape') closeLightbox();
+            if (e.key === 'ArrowLeft') navigateLightbox(-1);
+            if (e.key === 'ArrowRight') navigateLightbox(1);
+        });
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', function() {
+            ClientApp.init();
+            if (window.lucide) lucide.createIcons();
+        });
+    </script>
+</body>
+</html>
