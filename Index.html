@@ -1,0 +1,1250 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MC Chelsea | Premium Event Hosting & Entertainment</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/ScrollTrigger.min.js"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        :root {
+            --primary: #FF006E;
+            --secondary: #8338EC;
+            --accent: #3A86FF;
+            --dark: #0a0a0a;
+            --light: #fafafa;
+        }
+        
+        body {
+            font-family: 'Inter', sans-serif;
+            background: var(--dark);
+            color: var(--light);
+            overflow-x: hidden;
+        }
+        
+        h1, h2, h3, h4, h5, h6 {
+            font-family: 'Space Grotesk', sans-serif;
+        }
+        
+        .gradient-text {
+            background: linear-gradient(135deg, var(--primary), var(--secondary), var(--accent));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        
+        .glass-panel {
+            background: rgba(255, 255, 255, 0.03);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        .neon-glow {
+            box-shadow: 0 0 20px rgba(255, 0, 110, 0.3), 0 0 40px rgba(131, 56, 236, 0.2);
+        }
+        
+        .admin-sidebar {
+            background: linear-gradient(180deg, #1a1a1a 0%, #0f0f0f 100%);
+        }
+        
+        .booking-card {
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        
+        .booking-card:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 20px 40px rgba(255, 0, 110, 0.15);
+        }
+        
+        .status-pill {
+            animation: pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+        }
+        
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: .7; }
+        }
+        
+        .grid-bg {
+            background-image: 
+                linear-gradient(rgba(255, 255, 255, 0.03) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
+            background-size: 50px 50px;
+        }
+        
+        .view-section {
+            display: none;
+        }
+        
+        .view-section.active {
+            display: block;
+            animation: fadeIn 0.5s ease-out;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .calendar-day {
+            aspect-ratio: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.2s;
+            border-radius: 8px;
+            font-size: 0.875rem;
+        }
+        
+        .calendar-day:hover:not(.disabled) {
+            background: rgba(255, 0, 110, 0.2);
+        }
+        
+        .calendar-day.selected {
+            background: var(--primary);
+            color: white;
+            font-weight: 600;
+        }
+        
+        .calendar-day.disabled {
+            opacity: 0.3;
+            cursor: not-allowed;
+        }
+        
+        .calendar-day.booked {
+            background: rgba(239, 68, 68, 0.2);
+            color: #ef4444;
+            position: relative;
+        }
+        
+        .calendar-day.booked::after {
+            content: '';
+            position: absolute;
+            bottom: 4px;
+            width: 4px;
+            height: 4px;
+            background: #ef4444;
+            border-radius: 50%;
+        }
+        
+        .switch-toggle {
+            position: relative;
+            width: 48px;
+            height: 24px;
+            background: #333;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: background 0.3s;
+        }
+        
+        .switch-toggle.active {
+            background: var(--primary);
+        }
+        
+        .switch-toggle::after {
+            content: '';
+            position: absolute;
+            top: 2px;
+            left: 2px;
+            width: 20px;
+            height: 20px;
+            background: white;
+            border-radius: 50%;
+            transition: transform 0.3s;
+        }
+        
+        .switch-toggle.active::after {
+            transform: translateX(24px);
+        }
+        
+        /* Scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        
+        ::-webkit-scrollbar-track {
+            background: #0a0a0a;
+        }
+        
+        ::-webkit-scrollbar-thumb {
+            background: #333;
+            border-radius: 4px;
+        }
+        
+        ::-webkit-scrollbar-thumb:hover {
+            background: var(--primary);
+        }
+        
+        .marquee-container {
+            overflow: hidden;
+            white-space: nowrap;
+        }
+        
+        .marquee-content {
+            display: inline-block;
+            animation: marquee 20s linear infinite;
+        }
+        
+        @keyframes marquee {
+            0% { transform: translateX(0); }
+            100% { transform: translateX(-50%); }
+        }
+        
+        .testimonial-card {
+            background: linear-gradient(135deg, rgba(255,255,255,0.05) 0%, rgba(255,255,255,0.02) 100%);
+            border: 1px solid rgba(255,255,255,0.1);
+        }
+    </style>
+</head>
+<body class="antialiased">
+
+    <!-- Navigation -->
+    <nav class="fixed top-0 w-full z-50 glass-panel border-b border-white/10">
+        <div class="max-w-7xl mx-auto px-6 py-4 flex justify-between items-center">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-full bg-gradient-to-br from-pink-500 to-purple-600 flex items-center justify-center font-bold text-white text-lg">C</div>
+                <span class="text-xl font-bold tracking-tight">MC CHELSEA</span>
+            </div>
+            <div class="hidden md:flex items-center gap-8">
+                <button onclick="switchView('client')" class="text-sm font-medium hover:text-pink-500 transition-colors">Client View</button>
+                <button onclick="switchView('admin')" class="text-sm font-medium hover:text-pink-500 transition-colors">Admin Panel</button>
+                <button onclick="scrollToBooking()" class="px-6 py-2 bg-gradient-to-r from-pink-600 to-purple-600 rounded-full text-sm font-semibold hover:shadow-lg hover:shadow-pink-500/25 transition-all transform hover:scale-105">
+                    Book Now
+                </button>
+            </div>
+            <button class="md:hidden" onclick="toggleMobileMenu()">
+                <i data-lucide="menu" class="w-6 h-6"></i>
+            </button>
+        </div>
+    </nav>
+
+    <!-- CLIENT VIEW -->
+    <div id="client-view" class="view-section active pt-20">
+        
+        <!-- Hero Section -->
+        <section class="relative min-h-screen flex items-center justify-center overflow-hidden grid-bg">
+            <div class="absolute inset-0 bg-gradient-to-b from-transparent via-transparent to-[#0a0a0a]"></div>
+            
+            <!-- Animated Background Elements -->
+            <div class="absolute top-20 left-10 w-72 h-72 bg-pink-500/20 rounded-full blur-3xl animate-pulse"></div>
+            <div class="absolute bottom-20 right-10 w-96 h-96 bg-purple-500/20 rounded-full blur-3xl animate-pulse" style="animation-delay: 1s;"></div>
+            
+            <div class="relative z-10 max-w-7xl mx-auto px-6 grid md:grid-cols-2 gap-12 items-center">
+                <div class="space-y-8">
+                    <div class="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-white/5 border border-white/10 text-sm">
+                        <span class="w-2 h-2 rounded-full bg-green-400 animate-pulse"></span>
+                        Available for Bookings 2024
+                    </div>
+                    <h1 class="text-5xl md:text-7xl font-bold leading-tight">
+                        Elevate Your <br>
+                        <span class="gradient-text">Event Experience</span>
+                    </h1>
+                    <p class="text-lg text-gray-400 max-w-lg leading-relaxed">
+                        Professional MC services for weddings, corporate events, parties, and special occasions. Bringing energy, elegance, and unforgettable moments to every stage.
+                    </p>
+                    <div class="flex flex-wrap gap-4">
+                        <button onclick="scrollToBooking()" class="px-8 py-4 bg-gradient-to-r from-pink-600 to-purple-600 rounded-full font-semibold text-lg hover:shadow-xl hover:shadow-pink-500/30 transition-all transform hover:scale-105 flex items-center gap-2">
+                            <span>Check Availability</span>
+                            <i data-lucide="arrow-right" class="w-5 h-5"></i>
+                        </button>
+                        <button onclick="playReel()" class="px-8 py-4 glass-panel rounded-full font-semibold text-lg hover:bg-white/10 transition-all flex items-center gap-2">
+                            <i data-lucide="play" class="w-5 h-5"></i>
+                            <span>Watch Showreel</span>
+                        </button>
+                    </div>
+                    <div class="flex items-center gap-6 pt-4">
+                        <div class="flex -space-x-3">
+                            <img src="https://i.pravatar.cc/150?img=1" class="w-10 h-10 rounded-full border-2 border-black" alt="Client">
+                            <img src="https://i.pravatar.cc/150?img=2" class="w-10 h-10 rounded-full border-2 border-black" alt="Client">
+                            <img src="https://i.pravatar.cc/150?img=3" class="w-10 h-10 rounded-full border-2 border-black" alt="Client">
+                        </div>
+                        <div class="text-sm">
+                            <div class="font-semibold">500+ Events Hosted</div>
+                            <div class="text-gray-500">★★★★★ 4.9/5 Rating</div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="relative">
+                    <div class="relative z-10 rounded-3xl overflow-hidden shadow-2xl shadow-pink-500/20 transform hover:scale-[1.02] transition-transform duration-500">
+                        <img src="https://images.unsplash.com/photo-1492684223066-81342ee5ff30?w=800&auto=format&fit=crop&q=80" alt="MC Chelsea performing" class="w-full h-[600px] object-cover">
+                        <div class="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent"></div>
+                        <div class="absolute bottom-6 left-6 right-6">
+                            <div class="glass-panel p-4 rounded-2xl">
+                                <div class="flex justify-between items-center">
+                                    <div>
+                                        <div class="text-sm text-gray-400">Next Available</div>
+                                        <div class="text-xl font-bold" id="next-available-date">March 15, 2024</div>
+                                    </div>
+                                    <div class="w-12 h-12 rounded-full bg-pink-500 flex items-center justify-center">
+                                        <i data-lucide="mic" class="w-6 h-6 text-white"></i>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <!-- Floating Elements -->
+                    <div class="absolute -top-6 -right-6 glass-panel p-4 rounded-2xl animate-bounce" style="animation-duration: 3s;">
+                        <div class="flex items-center gap-2">
+                            <i data-lucide="sparkles" class="w-5 h-5 text-yellow-400"></i>
+                            <span class="text-sm font-semibold">Premium Service</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Marquee -->
+        <div class="py-8 border-y border-white/10 bg-black/50 marquee-container">
+            <div class="marquee-content text-2xl font-bold text-gray-600 uppercase tracking-widest">
+                Weddings • Corporate Events • Private Parties • Galas • Birthdays • Festivals • Conferences • Weddings • Corporate Events • Private Parties • Galas • Birthdays • Festivals • Conferences •
+            </div>
+        </div>
+
+        <!-- Services Grid -->
+        <section class="py-24 px-6 max-w-7xl mx-auto">
+            <div class="text-center mb-16">
+                <h2 class="text-4xl font-bold mb-4">Signature <span class="gradient-text">Services</span></h2>
+                <p class="text-gray-400 max-w-2xl mx-auto">Tailored hosting experiences designed to match your event's unique vibe and energy.</p>
+            </div>
+            
+            <div class="grid md:grid-cols-3 gap-8">
+                <div class="booking-card glass-panel p-8 rounded-3xl border border-white/10 relative overflow-hidden group">
+                    <div class="absolute top-0 right-0 w-32 h-32 bg-pink-500/10 rounded-full blur-3xl group-hover:bg-pink-500/20 transition-all"></div>
+                    <div class="w-14 h-14 rounded-2xl bg-gradient-to-br from-pink-500 to-rose-600 flex items-center justify-center mb-6">
+                        <i data-lucide="heart" class="w-7 h-7 text-white"></i>
+                    </div>
+                    <h3 class="text-2xl font-bold mb-3">Wedding MC</h3>
+                    <p class="text-gray-400 mb-6">From intimate ceremonies to grand receptions, creating magical moments that last a lifetime.</p>
+                    <ul class="space-y-2 text-sm text-gray-300 mb-6">
+                        <li class="flex items-center gap-2"><i data-lucide="check" class="w-4 h-4 text-pink-500"></i> Ceremony coordination</li>
+                        <li class="flex items-center gap-2"><i data-lucide="check" class="w-4 h-4 text-pink-500"></i> Reception hosting</li>
+                        <li class="flex items-center gap-2"><i data-lucide="check" class="w-4 h-4 text-pink-500"></i> Custom scripting</li>
+                    </ul>
+                    <div class="text-2xl font-bold gradient-text">From $800</div>
+                </div>
+
+                <div class="booking-card glass-panel p-8 rounded-3xl border border-white/10 relative overflow-hidden group">
+                    <div class="absolute top-0 right-0 w-32 h-32 bg-purple-500/10 rounded-full blur-3xl group-hover:bg-purple-500/20 transition-all"></div>
+                    <div class="w-14 h-14 rounded-2xl bg-gradient-to-br from-purple-500 to-indigo-600 flex items-center justify-center mb-6">
+                        <i data-lucide="briefcase" class="w-7 h-7 text-white"></i>
+                    </div>
+                    <h3 class="text-2xl font-bold mb-3">Corporate Events</h3>
+                    <p class="text-gray-400 mb-6">Professional hosting for conferences, product launches, and company celebrations.</p>
+                    <ul class="space-y-2 text-sm text-gray-300 mb-6">
+                        <li class="flex items-center gap-2"><i data-lucide="check" class="w-4 h-4 text-purple-500"></i> Brand integration</li>
+                        <li class="flex items-center gap-2"><i data-lucide="check" class="w-4 h-4 text-purple-500"></i> Audience engagement</li>
+                        <li class="flex items-center gap-2"><i data-lucide="check" class="w-4 h-4 text-purple-500"></i> Bilingual options</li>
+                    </ul>
+                    <div class="text-2xl font-bold gradient-text">From $1,200</div>
+                </div>
+
+                <div class="booking-card glass-panel p-8 rounded-3xl border border-white/10 relative overflow-hidden group">
+                    <div class="absolute top-0 right-0 w-32 h-32 bg-blue-500/10 rounded-full blur-3xl group-hover:bg-blue-500/20 transition-all"></div>
+                    <div class="w-14 h-14 rounded-2xl bg-gradient-to-br from-blue-500 to-cyan-600 flex items-center justify-center mb-6">
+                        <i data-lucide="party-popper" class="w-7 h-7 text-white"></i>
+                    </div>
+                    <h3 class="text-2xl font-bold mb-3">Private Parties</h3>
+                    <p class="text-gray-400 mb-6">Birthdays, anniversaries, and celebrations that need that extra spark of energy.</p>
+                    <ul class="space-y-2 text-sm text-gray-300 mb-6">
+                        <li class="flex items-center gap-2"><i data-lucide="check" class="w-4 h-4 text-blue-500"></i> Interactive games</li>
+                        <li class="flex items-center gap-2"><i data-lucide="check" class="w-4 h-4 text-blue-500"></i> Music coordination</li>
+                        <li class="flex items-center gap-2"><i data-lucide="check" class="w-4 h-4 text-blue-500"></i> Photo opportunities</li>
+                    </ul>
+                    <div class="text-2xl font-bold gradient-text">From $500</div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Interactive Booking Section -->
+        <section id="booking-section" class="py-24 px-6 bg-gradient-to-b from-black to-gray-900">
+            <div class="max-w-6xl mx-auto">
+                <div class="grid lg:grid-cols-2 gap-12">
+                    <!-- Calendar & Availability -->
+                    <div class="space-y-8">
+                        <div>
+                            <h2 class="text-4xl font-bold mb-4">Check <span class="gradient-text">Availability</span></h2>
+                            <p class="text-gray-400">Select your preferred date to see pricing and availability.</p>
+                        </div>
+                        
+                        <div class="glass-panel p-6 rounded-3xl border border-white/10">
+                            <div class="flex justify-between items-center mb-6">
+                                <button onclick="changeMonth(-1)" class="p-2 hover:bg-white/10 rounded-lg transition-colors">
+                                    <i data-lucide="chevron-left" class="w-5 h-5"></i>
+                                </button>
+                                <h3 class="text-xl font-bold" id="current-month-year">February 2024</h3>
+                                <button onclick="changeMonth(1)" class="p-2 hover:bg-white/10 rounded-lg transition-colors">
+                                    <i data-lucide="chevron-right" class="w-5 h-5"></i>
+                                </button>
+                            </div>
+                            
+                            <div class="grid grid-cols-7 gap-2 mb-2 text-center text-sm text-gray-500 font-medium">
+                                <div>Sun</div><div>Mon</div><div>Tue</div><div>Wed</div><div>Thu</div><div>Fri</div><div>Sat</div>
+                            </div>
+                            <div id="calendar-grid" class="grid grid-cols-7 gap-2">
+                                <!-- Calendar generated by JS -->
+                            </div>
+                            
+                            <div class="flex gap-4 mt-6 text-sm">
+                                <div class="flex items-center gap-2">
+                                    <div class="w-3 h-3 rounded-full bg-pink-600"></div>
+                                    <span class="text-gray-400">Selected</span>
+                                </div>
+                                <div class="flex items-center gap-2">
+                                    <div class="w-3 h-3 rounded-full bg-red-500/50"></div>
+                                    <span class="text-gray-400">Booked</span>
+                                </div>
+                                <div class="flex items-center gap-2">
+                                    <div class="w-3 h-3 rounded-full bg-white/10"></div>
+                                    <span class="text-gray-400">Available</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Live Stats -->
+                        <div class="grid grid-cols-2 gap-4">
+                            <div class="glass-panel p-6 rounded-2xl border border-white/10 text-center">
+                                <div class="text-3xl font-bold gradient-text mb-1" id="stat-views">1,247</div>
+                                <div class="text-sm text-gray-500">Profile Views This Week</div>
+                            </div>
+                            <div class="glass-panel p-6 rounded-2xl border border-white/10 text-center">
+                                <div class="text-3xl font-bold gradient-text mb-1" id="stat-bookings">12</div>
+                                <div class="text-sm text-gray-500">Bookings This Month</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Booking Form -->
+                    <div class="glass-panel p-8 rounded-3xl border border-white/10 h-fit sticky top-24">
+                        <h3 class="text-2xl font-bold mb-6">Request Booking</h3>
+                        <form id="booking-form" class="space-y-6" onsubmit="handleBooking(event)">
+                            <div class="grid grid-cols-2 gap-4">
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-400 mb-2">First Name</label>
+                                    <input type="text" required class="w-full px-4 py-3 bg-white/5 border border-white/10 rounded-xl focus:outline-none focus:border-pink-500 transition-colors" placeholder="John">
+                                </div>
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-400 mb-2">Last Name</label>
+                                    <input type="text" required class="w-full px-4 py-3 bg-white/5 border border-white/10 rounded-xl focus:outline-none focus:border-pink-500 transition-colors" placeholder="Doe">
+                                </div>
+                            </div>
+                            
+                            <div>
+                                <label class="block text-sm font-medium text-gray-400 mb-2">Email Address</label>
+                                <input type="email" required class="w-full px-4 py-3 bg-white/5 border border-white/10 rounded-xl focus:outline-none focus:border-pink-500 transition-colors" placeholder="john@example.com">
+                            </div>
+                            
+                            <div>
+                                <label class="block text-sm font-medium text-gray-400 mb-2">Event Type</label>
+                                <select id="event-type" required class="w-full px-4 py-3 bg-white/5 border border-white/10 rounded-xl focus:outline-none focus:border-pink-500 transition-colors text-white" onchange="updatePricing()">
+                                    <option value="" disabled selected>Select event type</option>
+                                    <option value="wedding">Wedding</option>
+                                    <option value="corporate">Corporate Event</option>
+                                    <option value="private">Private Party</option>
+                                    <option value="other">Other</option>
+                                </select>
+                            </div>
+                            
+                            <div>
+                                <label class="block text-sm font-medium text-gray-400 mb-2">Selected Date</label>
+                                <input type="text" id="selected-date-display" readonly class="w-full px-4 py-3 bg-white/5 border border-pink-500/50 rounded-xl text-pink-400 font-semibold" value="Please select a date">
+                            </div>
+                            
+                            <div class="p-4 bg-white/5 rounded-xl border border-white/10">
+                                <div class="flex justify-between items-center mb-2">
+                                    <span class="text-gray-400">Base Rate</span>
+                                    <span class="font-semibold" id="price-base">$0</span>
+                                </div>
+                                <div class="flex justify-between items-center mb-2">
+                                    <span class="text-gray-400">Service Fee</span>
+                                    <span class="font-semibold">$50</span>
+                                </div>
+                                <div class="border-t border-white/10 pt-2 flex justify-between items-center">
+                                    <span class="font-bold">Total Estimate</span>
+                                    <span class="text-2xl font-bold gradient-text" id="price-total">$0</span>
+                                </div>
+                            </div>
+                            
+                            <button type="submit" id="submit-btn" class="w-full py-4 bg-gradient-to-r from-pink-600 to-purple-600 rounded-xl font-bold text-lg hover:shadow-xl hover:shadow-pink-500/30 transition-all transform hover:scale-[1.02] disabled:opacity-50 disabled:cursor-not-allowed" disabled>
+                                Request Booking
+                            </button>
+                            
+                            <p class="text-xs text-center text-gray-500">
+                                You won't be charged yet. We'll confirm availability within 24 hours.
+                            </p>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Testimonials -->
+        <section class="py-24 px-6 max-w-7xl mx-auto">
+            <h2 class="text-4xl font-bold text-center mb-16">Client <span class="gradient-text">Love</span></h2>
+            <div class="grid md:grid-cols-3 gap-8">
+                <div class="testimonial-card p-8 rounded-3xl">
+                    <div class="flex gap-1 mb-4">
+                        <i data-lucide="star" class="w-5 h-5 text-yellow-400 fill-yellow-400"></i>
+                        <i data-lucide="star" class="w-5 h-5 text-yellow-400 fill-yellow-400"></i>
+                        <i data-lucide="star" class="w-5 h-5 text-yellow-400 fill-yellow-400"></i>
+                        <i data-lucide="star" class="w-5 h-5 text-yellow-400 fill-yellow-400"></i>
+                        <i data-lucide="star" class="w-5 h-5 text-yellow-400 fill-yellow-400"></i>
+                    </div>
+                    <p class="text-gray-300 mb-6">"Chelsea made our wedding absolutely magical. Her energy was infectious and she kept everything running smoothly. Our guests are still talking about her!"</p>
+                    <div class="flex items-center gap-3">
+                        <img src="https://i.pravatar.cc/150?img=5" class="w-12 h-12 rounded-full" alt="Sarah">
+                        <div>
+                            <div class="font-semibold">Sarah & Mike</div>
+                            <div class="text-sm text-gray-500">Wedding Client</div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="testimonial-card p-8 rounded-3xl">
+                    <div class="flex gap-1 mb-4">
+                        <i data-lucide="star" class="w-5 h-5 text-yellow-400 fill-yellow-400"></i>
+                        <i data-lucide="star" class="w-5 h-5 text-yellow-400 fill-yellow-400"></i>
+                        <i data-lucide="star" class="w-5 h-5 text-yellow-400 fill-yellow-400"></i>
+                        <i data-lucide="star" class="w-5 h-5 text-yellow-400 fill-yellow-400"></i>
+                        <i data-lucide="star" class="w-5 h-5 text-yellow-400 fill-yellow-400"></i>
+                    </div>
+                    <p class="text-gray-300 mb-6">"Professional, punctual, and incredibly talented. Chelsea elevated our product launch event beyond expectations. Highly recommend for any corporate function."</p>
+                    <div class="flex items-center gap-3">
+                        <img src="https://i.pravatar.cc/150?img=8" class="w-12 h-12 rounded-full" alt="David">
+                        <div>
+                            <div class="font-semibold">David Chen</div>
+                            <div class="text-sm text-gray-500">TechCorp Events</div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="testimonial-card p-8 rounded-3xl">
+                    <div class="flex gap-1 mb-4">
+                        <i data-lucide="star" class="w-5 h-5 text-yellow-400 fill-yellow-400"></i>
+                        <i data-lucide="star" class="w-5 h-5 text-yellow-400 fill-yellow-400"></i>
+                        <i data-lucide="star" class="w-5 h-5 text-yellow-400 fill-yellow-400"></i>
+                        <i data-lucide="star" class="w-5 h-5 text-yellow-400 fill-yellow-400"></i>
+                        <i data-lucide="star" class="w-5 h-5 text-yellow-400 fill-yellow-400"></i>
+                    </div>
+                    <p class="text-gray-300 mb-6">"Best decision we made for our anniversary party! Chelsea knew exactly how to read the room and keep the energy up all night. Book her now!"</p>
+                    <div class="flex items-center gap-3">
+                        <img src="https://i.pravatar.cc/150?img=9" class="w-12 h-12 rounded-full" alt="Emma">
+                        <div>
+                            <div class="font-semibold">Emma Thompson</div>
+                            <div class="text-sm text-gray-500">Private Party</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Footer -->
+        <footer class="border-t border-white/10 py-12 px-6">
+            <div class="max-w-7xl mx-auto flex flex-col md:flex-row justify-between items-center gap-6">
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-full bg-gradient-to-br from-pink-500 to-purple-600 flex items-center justify-center font-bold text-white">C</div>
+                    <span class="text-xl font-bold">MC CHELSEA</span>
+                </div>
+                <div class="text-gray-500 text-sm">© 2024 MC Chelsea. All rights reserved.</div>
+                <div class="flex gap-6">
+                    <a href="#" class="text-gray-400 hover:text-pink-500 transition-colors"><i data-lucide="instagram" class="w-5 h-5"></i></a>
+                    <a href="#" class="text-gray-400 hover:text-pink-500 transition-colors"><i data-lucide="twitter" class="w-5 h-5"></i></a>
+                    <a href="#" class="text-gray-400 hover:text-pink-500 transition-colors"><i data-lucide="linkedin" class="w-5 h-5"></i></a>
+                </div>
+            </div>
+        </footer>
+    </div>
+
+    <!-- ADMIN VIEW -->
+    <div id="admin-view" class="view-section min-h-screen pt-20">
+        <div class="flex h-[calc(100vh-80px)]">
+            <!-- Sidebar -->
+            <aside class="w-64 admin-sidebar border-r border-white/10 hidden md:flex flex-col">
+                <div class="p-6 border-b border-white/10">
+                    <div class="flex items-center gap-3">
+                        <div class="w-10 h-10 rounded-lg bg-pink-600 flex items-center justify-center">
+                            <i data-lucide="settings" class="w-5 h-5 text-white"></i>
+                        </div>
+                        <div>
+                            <div class="font-bold">Admin Panel</div>
+                            <div class="text-xs text-gray-500">Chelsea's Dashboard</div>
+                        </div>
+                    </div>
+                </div>
+                
+                <nav class="flex-1 p-4 space-y-2">
+                    <button onclick="switchAdminTab('dashboard')" class="admin-nav-btn w-full flex items-center gap-3 px-4 py-3 rounded-xl bg-white/10 text-white transition-all" data-tab="dashboard">
+                        <i data-lucide="layout-dashboard" class="w-5 h-5"></i>
+                        <span>Dashboard</span>
+                    </button>
+                    <button onclick="switchAdminTab('bookings')" class="admin-nav-btn w-full flex items-center gap-3 px-4 py-3 rounded-xl hover:bg-white/5 text-gray-400 hover:text-white transition-all" data-tab="bookings">
+                        <i data-lucide="calendar" class="w-5 h-5"></i>
+                        <span>Bookings</span>
+                        <span id="pending-badge" class="ml-auto bg-pink-600 text-xs px-2 py-1 rounded-full">3</span>
+                    </button>
+                    <button onclick="switchAdminTab('availability')" class="admin-nav-btn w-full flex items-center gap-3 px-4 py-3 rounded-xl hover:bg-white/5 text-gray-400 hover:text-white transition-all" data-tab="availability">
+                        <i data-lucide="clock" class="w-5 h-5"></i>
+                        <span>Availability</span>
+                    </button>
+                    <button onclick="switchAdminTab('settings')" class="admin-nav-btn w-full flex items-center gap-3 px-4 py-3 rounded-xl hover:bg-white/5 text-gray-400 hover:text-white transition-all" data-tab="settings">
+                        <i data-lucide="sliders" class="w-5 h-5"></i>
+                        <span>Settings</span>
+                    </button>
+                </nav>
+                
+                <div class="p-4 border-t border-white/10">
+                    <button onclick="switchView('client')" class="w-full flex items-center gap-3 px-4 py-3 rounded-xl hover:bg-white/5 text-gray-400 hover:text-white transition-all">
+                        <i data-lucide="arrow-left" class="w-5 h-5"></i>
+                        <span>Back to Site</span>
+                    </button>
+                </div>
+            </aside>
+
+            <!-- Main Content -->
+            <main class="flex-1 overflow-auto bg-[#0f0f0f]">
+                <!-- Dashboard Tab -->
+                <div id="admin-dashboard" class="admin-tab p-8 active">
+                    <div class="flex justify-between items-center mb-8">
+                        <div>
+                            <h1 class="text-3xl font-bold mb-2">Dashboard</h1>
+                            <p class="text-gray-400">Welcome back, Chelsea! Here's what's happening.</p>
+                        </div>
+                        <div class="flex gap-3">
+                            <button onclick="refreshData()" class="px-4 py-2 glass-panel rounded-lg hover:bg-white/10 transition-colors flex items-center gap-2">
+                                <i data-lucide="refresh-cw" class="w-4 h-4"></i>
+                                Refresh
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Stats Grid -->
+                    <div class="grid grid-cols-1 md:grid-cols-4 gap-6 mb-8">
+                        <div class="glass-panel p-6 rounded-2xl border border-white/10">
+                            <div class="flex justify-between items-start mb-4">
+                                <div class="text-gray-400 text-sm">Total Bookings</div>
+                                <div class="w-8 h-8 rounded-lg bg-pink-500/20 flex items-center justify-center">
+                                    <i data-lucide="calendar" class="w-4 h-4 text-pink-500"></i>
+                                </div>
+                            </div>
+                            <div class="text-3xl font-bold mb-1">47</div>
+                            <div class="text-sm text-green-400 flex items-center gap-1">
+                                <i data-lucide="trending-up" class="w-3 h-3"></i>
+                                +12% this month
+                            </div>
+                        </div>
+                        
+                        <div class="glass-panel p-6 rounded-2xl border border-white/10">
+                            <div class="flex justify-between items-start mb-4">
+                                <div class="text-gray-400 text-sm">Revenue</div>
+                                <div class="w-8 h-8 rounded-lg bg-purple-500/20 flex items-center justify-center">
+                                    <i data-lucide="dollar-sign" class="w-4 h-4 text-purple-500"></i>
+                                </div>
+                            </div>
+                            <div class="text-3xl font-bold mb-1">$28,450</div>
+                            <div class="text-sm text-green-400 flex items-center gap-1">
+                                <i data-lucide="trending-up" class="w-3 h-3"></i>
+                                +8% this month
+                            </div>
+                        </div>
+                        
+                        <div class="glass-panel p-6 rounded-2xl border border-white/10">
+                            <div class="flex justify-between items-start mb-4">
+                                <div class="text-gray-400 text-sm">Pending Requests</div>
+                                <div class="w-8 h-8 rounded-lg bg-yellow-500/20 flex items-center justify-center">
+                                    <i data-lucide="clock" class="w-4 h-4 text-yellow-500"></i>
+                                </div>
+                            </div>
+                            <div class="text-3xl font-bold mb-1" id="pending-count">3</div>
+                            <div class="text-sm text-gray-400">Awaiting response</div>
+                        </div>
+                        
+                        <div class="glass-panel p-6 rounded-2xl border border-white/10">
+                            <div class="flex justify-between items-start mb-4">
+                                <div class="text-gray-400 text-sm">Profile Views</div>
+                                <div class="w-8 h-8 rounded-lg bg-blue-500/20 flex items-center justify-center">
+                                    <i data-lucide="eye" class="w-4 h-4 text-blue-500"></i>
+                                </div>
+                            </div>
+                            <div class="text-3xl font-bold mb-1">1,247</div>
+                            <div class="text-sm text-green-400 flex items-center gap-1">
+                                <i data-lucide="trending-up" class="w-3 h-3"></i>
+                                +24% this week
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Recent Bookings Table -->
+                    <div class="glass-panel rounded-2xl border border-white/10 overflow-hidden">
+                        <div class="p-6 border-b border-white/10 flex justify-between items-center">
+                            <h3 class="text-xl font-bold">Recent Bookings</h3>
+                            <button onclick="switchAdminTab('bookings')" class="text-pink-500 text-sm hover:underline">View All</button>
+                        </div>
+                        <div class="overflow-x-auto">
+                            <table class="w-full">
+                                <thead class="bg-white/5 text-left text-sm text-gray-400">
+                                    <tr>
+                                        <th class="p-4 font-medium">Client</th>
+                                        <th class="p-4 font-medium">Event Type</th>
+                                        <th class="p-4 font-medium">Date</th>
+                                        <th class="p-4 font-medium">Status</th>
+                                        <th class="p-4 font-medium">Amount</th>
+                                        <th class="p-4 font-medium">Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="recent-bookings-table" class="text-sm">
+                                    <!-- Populated by JS -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Bookings Tab -->
+                <div id="admin-bookings" class="admin-tab p-8 hidden">
+                    <div class="flex justify-between items-center mb-8">
+                        <h1 class="text-3xl font-bold">All Bookings</h1>
+                        <div class="flex gap-3">
+                            <select id="filter-status" onchange="filterBookings()" class="px-4 py-2 bg-white/5 border border-white/10 rounded-lg text-sm focus:outline-none focus:border-pink-500">
+                                <option value="all">All Status</option>
+                                <option value="pending">Pending</option>
+                                <option value="confirmed">Confirmed</option>
+                                <option value="completed">Completed</option>
+                                <option value="cancelled">Cancelled</option>
+                            </select>
+                        </div>
+                    </div>
+                    
+                    <div class="space-y-4" id="all-bookings-list">
+                        <!-- Populated by JS -->
+                    </div>
+                </div>
+
+                <!-- Availability Tab -->
+                <div id="admin-availability" class="admin-tab p-8 hidden">
+                    <div class="max-w-4xl">
+                        <h1 class="text-3xl font-bold mb-8">Manage Availability</h1>
+                        
+                        <div class="glass-panel p-6 rounded-2xl border border-white/10 mb-8">
+                            <h3 class="text-lg font-bold mb-4">Quick Actions</h3>
+                            <div class="flex flex-wrap gap-4">
+                                <button onclick="blockDateRange()" class="px-6 py-3 bg-white/5 border border-white/10 rounded-xl hover:bg-white/10 transition-colors flex items-center gap-2">
+                                    <i data-lucide="ban" class="w-4 h-4"></i>
+                                    Block Date Range
+                                </button>
+                                <button onclick="setWorkingHours()" class="px-6 py-3 bg-white/5 border border-white/10 rounded-xl hover:bg-white/10 transition-colors flex items-center gap-2">
+                                    <i data-lucide="clock" class="w-4 h-4"></i>
+                                    Set Working Hours
+                                </button>
+                                <button onclick="importCalendar()" class="px-6 py-3 bg-white/5 border border-white/10 rounded-xl hover:bg-white/10 transition-colors flex items-center gap-2">
+                                    <i data-lucide="download" class="w-4 h-4"></i>
+                                    Import External Calendar
+                                </button>
+                            </div>
+                        </div>
+
+                        <div class="glass-panel p-6 rounded-2xl border border-white/10">
+                            <h3 class="text-lg font-bold mb-4">Calendar Management</h3>
+                            <div id="admin-calendar" class="grid grid-cols-7 gap-2">
+                                <!-- Admin calendar generated by JS -->
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Settings Tab -->
+                <div id="admin-settings" class="admin-tab p-8 hidden">
+                    <h1 class="text-3xl font-bold mb-8">Settings</h1>
+                    
+                    <div class="max-w-2xl space-y-6">
+                        <div class="glass-panel p-6 rounded-2xl border border-white/10">
+                            <h3 class="text-lg font-bold mb-6">Site Controls</h3>
+                            
+                            <div class="space-y-6">
+                                <div class="flex justify-between items-center py-4 border-b border-white/10">
+                                    <div>
+                                        <div class="font-medium mb-1">Accept New Bookings</div>
+                                        <div class="text-sm text-gray-400">Allow clients to submit new booking requests</div>
+                                    </div>
+                                    <div class="switch-toggle active" id="toggle-bookings" onclick="toggleSetting(this, 'acceptBookings')"></div>
+                                </div>
+                                
+                                <div class="flex justify-between items-center py-4 border-b border-white/10">
+                                    <div>
+                                        <div class="font-medium mb-1">Show Pricing</div>
+                                        <div class="text-sm text-gray-400">Display pricing information on public profile</div>
+                                    </div>
+                                    <div class="switch-toggle active" id="toggle-pricing" onclick="toggleSetting(this, 'showPricing')"></div>
+                                </div>
+                                
+                                <div class="flex justify-between items-center py-4 border-b border-white/10">
+                                    <div>
+                                        <div class="font-medium mb-1">Auto-Confirm</div>
+                                        <div class="text-sm text-gray-400">Automatically confirm bookings for available dates</div>
+                                    </div>
+                                    <div class="switch-toggle" id="toggle-auto" onclick="toggleSetting(this, 'autoConfirm')"></div>
+                                </div>
+                                
+                                <div class="flex justify-between items-center py-4">
+                                    <div>
+                                        <div class="font-medium mb-1">Maintenance Mode</div>
+                                        <div class="text-sm text-gray-400">Temporarily disable the booking site</div>
+                                    </div>
+                                    <div class="switch-toggle" id="toggle-maintenance" onclick="toggleSetting(this, 'maintenanceMode')"></div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="glass-panel p-6 rounded-2xl border border-white/10">
+                            <h3 class="text-lg font-bold mb-6">Pricing Settings</h3>
+                            <div class="grid gap-4">
+                                <div>
+                                    <label class="block text-sm text-gray-400 mb-2">Wedding Base Rate ($)</label>
+                                    <input type="number" value="800" class="w-full px-4 py-3 bg-white/5 border border-white/10 rounded-xl focus:outline-none focus:border-pink-500" onchange="updateBaseRate('wedding', this.value)">
+                                </div>
+                                <div>
+                                    <label class="block text-sm text-gray-400 mb-2">Corporate Base Rate ($)</label>
+                                    <input type="number" value="1200" class="w-full px-4 py-3 bg-white/5 border border-white/10 rounded-xl focus:outline-none focus:border-pink-500" onchange="updateBaseRate('corporate', this.value)">
+                                </div>
+                                <div>
+                                    <label class="block text-sm text-gray-400 mb-2">Private Party Rate ($)</label>
+                                    <input type="number" value="500" class="w-full px-4 py-3 bg-white/5 border border-white/10 rounded-xl focus:outline-none focus:border-pink-500" onchange="updateBaseRate('private', this.value)">
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </main>
+        </div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="fixed bottom-6 right-6 transform translate-y-20 opacity-0 transition-all duration-300 z-50">
+        <div class="glass-panel px-6 py-4 rounded-xl border border-white/20 shadow-2xl flex items-center gap-3">
+            <div id="toast-icon" class="w-8 h-8 rounded-full bg-green-500/20 flex items-center justify-center">
+                <i data-lucide="check" class="w-4 h-4 text-green-500"></i>
+            </div>
+            <div>
+                <div id="toast-title" class="font-semibold">Success</div>
+                <div id="toast-message" class="text-sm text-gray-400">Operation completed successfully</div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Initialize Lucide icons
+        lucide.createIcons();
+
+        // State Management
+        const state = {
+            currentView: 'client',
+            currentDate: new Date(),
+            selectedDate: null,
+            bookings: [
+                { id: 1, client: "Sarah Johnson", email: "sarah@email.com", type: "wedding", date: "2024-03-15", status: "confirmed", amount: 800, avatar: 5 },
+                { id: 2, client: "TechCorp Inc", email: "events@techcorp.com", type: "corporate", date: "2024-03-22", status: "pending", amount: 1200, avatar: 8 },
+                { id: 3, client: "Mike & Emma", email: "mike@email.com", type: "wedding", date: "2024-04-05", status: "pending", amount: 950, avatar: 12 },
+                { id: 4, client: "Birthday Bash LLC", email: "party@birthday.com", type: "private", date: "2024-02-28", status: "completed", amount: 600, avatar: 3 },
+                { id: 5, client: "Global Summit", email: "summit@global.com", type: "corporate", date: "2024-04-12", status: "pending", amount: 1500, avatar: 15 }
+            ],
+            settings: {
+                acceptBookings: true,
+                showPricing: true,
+                autoConfirm: false,
+                maintenanceMode: false
+            },
+            pricing: {
+                wedding: 800,
+                corporate: 1200,
+                private: 500,
+                other: 700
+            },
+            blockedDates: ["2024-02-20", "2024-02-21", "2024-03-01"]
+        };
+
+        // View Switching
+        function switchView(view) {
+            state.currentView = view;
+            document.querySelectorAll('.view-section').forEach(el => el.classList.remove('active'));
+            document.getElementById(`${view}-view`).classList.add('active');
+            
+            if (view === 'admin') {
+                renderAdminDashboard();
+                lucide.createIcons();
+            }
+            
+            window.scrollTo(0, 0);
+        }
+
+        function switchAdminTab(tab) {
+            document.querySelectorAll('.admin-tab').forEach(el => el.classList.add('hidden'));
+            document.getElementById(`admin-${tab}`).classList.remove('hidden');
+            
+            document.querySelectorAll('.admin-nav-btn').forEach(btn => {
+                if (btn.dataset.tab === tab) {
+                    btn.classList.remove('text-gray-400', 'hover:bg-white/5');
+                    btn.classList.add('bg-white/10', 'text-white');
+                } else {
+                    btn.classList.add('text-gray-400', 'hover:bg-white/5');
+                    btn.classList.remove('bg-white/10', 'text-white');
+                }
+            });
+
+            if (tab === 'bookings') renderBookingsList();
+            if (tab === 'availability') renderAdminCalendar();
+            lucide.createIcons();
+        }
+
+        // Calendar Logic
+        function generateCalendar(year, month) {
+            const firstDay = new Date(year, month, 1).getDay();
+            const daysInMonth = new Date(year, month + 1, 0).getDate();
+            const days = [];
+            
+            // Empty cells for days before start of month
+            for (let i = 0; i < firstDay; i++) {
+                days.push({ day: '', class: 'disabled' });
+            }
+            
+            // Days of month
+            for (let i = 1; i <= daysInMonth; i++) {
+                const dateStr = `${year}-${String(month + 1).padStart(2, '0')}-${String(i).padStart(2, '0')}`;
+                const isBlocked = state.blockedDates.includes(dateStr);
+                const hasBooking = state.bookings.some(b => b.date === dateStr && b.status !== 'cancelled');
+                const isSelected = state.selectedDate === dateStr;
+                const isPast = new Date(dateStr) < new Date().setHours(0,0,0,0);
+                
+                let className = 'calendar-day';
+                if (isSelected) className += ' selected';
+                else if (hasBooking) className += ' booked';
+                else if (isBlocked || isPast) className += ' disabled';
+                
+                days.push({ 
+                    day: i, 
+                    class: className, 
+                    onclick: (isBlocked || isPast || hasBooking) ? '' : `selectDate('${dateStr}')`,
+                    date: dateStr
+                });
+            }
+            
+            return days;
+        }
+
+        function renderCalendar() {
+            const year = state.currentDate.getFullYear();
+            const month = state.currentDate.getMonth();
+            const monthNames = ["January", "February", "March", "April", "May", "June",
+                "July", "August", "September", "October", "November", "December"];
+            
+            document.getElementById('current-month-year').textContent = `${monthNames[month]} ${year}`;
+            
+            const days = generateCalendar(year, month);
+            const grid = document.getElementById('calendar-grid');
+            grid.innerHTML = days.map(d => `
+                <div class="${d.class}" ${d.onclick ? `onclick="${d.onclick}"` : ''} data-date="${d.date || ''}">
+                    ${d.day}
+                </div>
+            `).join('');
+        }
+
+        function changeMonth(delta) {
+            state.currentDate.setMonth(state.currentDate.getMonth() + delta);
+            renderCalendar();
+        }
+
+        function selectDate(dateStr) {
+            state.selectedDate = dateStr;
+            document.getElementById('selected-date-display').value = new Date(dateStr).toLocaleDateString('en-US', { 
+                weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' 
+            });
+            document.getElementById('submit-btn').disabled = false;
+            renderCalendar();
+            updatePricing();
+        }
+
+        // Pricing Logic
+        function updatePricing() {
+            const type = document.getElementById('event-type').value;
+            if (!type || !state.selectedDate) return;
+            
+            const base = state.pricing[type] || 700;
+            const isWeekend = new Date(state.selectedDate).getDay() % 6 === 0;
+            const weekendMultiplier = isWeekend ? 1.2 : 1;
+            const finalBase = Math.round(base * weekendMultiplier);
+            
+            document.getElementById('price-base').textContent = `$${finalBase}`;
+            document.getElementById('price-total').textContent = `$${finalBase + 50}`;
+        }
+
+        // Booking Form
+        function handleBooking(e) {
+            e.preventDefault();
+            
+            if (!state.settings.acceptBookings) {
+                showToast('Error', 'Bookings are currently disabled. Please try again later.', 'error');
+                return;
+            }
+            
+            const formData = new FormData(e.target);
+            const newBooking = {
+                id: state.bookings.length + 1,
+                client: `${formData.get('firstName')} ${formData.get('lastName')}`,
+                email: formData.get('email'),
+                type: document.getElementById('event-type').value,
+                date: state.selectedDate,
+                status: state.settings.autoConfirm ? 'confirmed' : 'pending',
+                amount: parseInt(document.getElementById('price-total').textContent.replace('$', '')),
+                avatar: Math.floor(Math.random() * 20) + 1
+            };
+            
+            state.bookings.unshift(newBooking);
+            
+            showToast('Success', state.settings.autoConfirm ? 'Booking confirmed!' : 'Request submitted! Chelsea will review shortly.');
+            e.target.reset();
+            state.selectedDate = null;
+            document.getElementById('selected-date-display').value = 'Please select a date';
+            document.getElementById('submit-btn').disabled = true;
+            renderCalendar();
+            updateStats();
+        }
+
+        // Admin Functions
+        function renderAdminDashboard() {
+            const tbody = document.getElementById('recent-bookings-table');
+            const recent = state.bookings.slice(0, 5);
+            
+            tbody.innerHTML = recent.map(b => `
+                <tr class="border-b border-white/5 hover:bg-white/5 transition-colors">
+                    <td class="p-4">
+                        <div class="flex items-center gap-3">
+                            <img src="https://i.pravatar.cc/150?img=${b.avatar}" class="w-8 h-8 rounded-full" alt="">
+                            <div>
+                                <div class="font-medium">${b.client}</div>
+                                <div class="text-xs text-gray-500">${b.email}</div>
+                            </div>
+                        </div>
+                    </td>
+                    <td class="p-4 capitalize">${b.type}</td>
+                    <td class="p-4">${new Date(b.date).toLocaleDateString()}</td>
+                    <td class="p-4">
+                        <span class="px-3 py-1 rounded-full text-xs font-medium ${getStatusColor(b.status)}">
+                            ${b.status}
+                        </span>
+                    </td>
+                    <td class="p-4 font-medium">$${b.amount}</td>
+                    <td class="p-4">
+                        <button onclick="viewBooking(${b.id})" class="text-pink-500 hover:text-pink-400 text-sm">View</button>
+                    </td>
+                </tr>
+            `).join('');
+            
+            document.getElementById('pending-count').textContent = state.bookings.filter(b => b.status === 'pending').length;
+        }
+
+        function renderBookingsList() {
+            const container = document.getElementById('all-bookings-list');
+            const filter = document.getElementById('filter-status').value;
+            const filtered = filter === 'all' ? state.bookings : state.bookings.filter(b => b.status === filter);
+            
+            container.innerHTML = filtered.map(b => `
+                <div class="glass-panel p-6 rounded-2xl border border-white/10 flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
+                    <div class="flex items-center gap-4">
+                        <img src="https://i.pravatar.cc/150?img=${b.avatar}" class="w-12 h-12 rounded-full" alt="">
+                        <div>
+                            <div class="font-bold text-lg">${b.client}</div>
+                            <div class="text-sm text-gray-400">${b.type} • ${new Date(b.date).toLocaleDateString()}</div>
+                        </div>
+                    </div>
+                    
+                    <div class="flex items-center gap-6">
+                        <div class="text-right">
+                            <div class="text-2xl font-bold">$${b.amount}</div>
+                            <div class="text-xs text-gray-500">${b.email}</div>
+                        </div>
+                        
+                        <div class="flex gap-2">
+                            ${b.status === 'pending' ? `
+                                <button onclick="updateBookingStatus(${b.id}, 'confirmed')" class="px-4 py-2 bg-green-600/20 text-green-400 rounded-lg hover:bg-green-600/30 transition-colors text-sm font-medium">
+                                    Accept
+                                </button>
+                                <button onclick="updateBookingStatus(${b.id}, 'cancelled')" class="px-4 py-2 bg-red-600/20 text-red-400 rounded-lg hover:bg-red-600/30 transition-colors text-sm font-medium">
+                                    Decline
+                                </button>
+                            ` : `
+                                <span class="px-4 py-2 rounded-lg text-sm font-medium ${getStatusColor(b.status)}">
+                                    ${b.status}
+                                </span>
+                            `}
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function getStatusColor(status) {
+            const colors = {
+                confirmed: 'bg-green-500/20 text-green-400',
+                pending: 'bg-yellow-500/20 text-yellow-400',
+                completed: 'bg-blue-500/20 text-blue-400',
+                cancelled: 'bg-red-500/20 text-red-400'
+            };
+            return colors[status] || 'bg-gray-500/20 text-gray-400';
+        }
+
+        function updateBookingStatus(id, status) {
+            const booking = state.bookings.find(b => b.id === id);
+            if (booking) {
+                booking.status = status;
+                showToast('Updated', `Booking ${status} successfully`);
+                renderBookingsList();
+                renderAdminDashboard();
+            }
+        }
+
+        function filterBookings() {
+            renderBookingsList();
+        }
+
+        // Settings
+        function toggleSetting(element, setting) {
+            element.classList.toggle('active');
+            state.settings[setting] = element.classList.contains('active');
+            
+            const messages = {
+                acceptBookings: state.settings.acceptBookings ? 'Now accepting bookings' : 'Bookings disabled',
+                showPricing: state.settings.showPricing ? 'Pricing visible' : 'Pricing hidden',
+                autoConfirm: state.settings.autoConfirm ? 'Auto-confirm enabled' : 'Manual approval required',
+                maintenanceMode: state.settings.maintenanceMode ? 'Maintenance mode ON' : 'Site live'
+            };
+            
+            showToast('Settings Updated', messages[setting]);
+            
+            if (setting === 'maintenanceMode' && state.settings.maintenanceMode) {
+                document.getElementById('client-view').innerHTML = `
+                    <div class="min-h-screen flex items-center justify-center">
+                        <div class="text-center">
+                            <div class="w-20 h-20 mx-auto mb-6 rounded-full bg-yellow-500/20 flex items-center justify-center">
+                                <i data-lucide="construction" class="w-10 h-10 text-yellow-500"></i>
+                            </div>
+                            <h1 class="text-4xl font-bold mb-4">Under Maintenance</h1>
+                            <p class="text-gray-400">We'll be back shortly. Contact chelsea@mc-chelsea.com for urgent inquiries.</p>
+                        </div>
+                    </div>
+                `;
+                lucide.createIcons();
+            }
+        }
+
+        function updateBaseRate(type, value) {
+            state.pricing[type] = parseInt(value);
+            showToast('Updated', `${type.charAt(0).toUpperCase() + type.slice(1)} rate updated to $${value}`);
+        }
+
+        // Utilities
+        function showToast(title, message, type = 'success') {
+            const toast = document.getElementById('toast');
+            document.getElementById('toast-title').textContent = title;
+            document.getElementById('toast-message').textContent = message;
+            
+            const icon = document.getElementById('toast-icon');
+            if (type === 'error') {
+                icon.className = 'w-8 h-8 rounded-full bg-red-500/20 flex items-center justify-center';
+                icon.innerHTML = '<i data-lucide="x" class="w-4 h-4 text-red-500"></i>';
+            } else {
+                icon.className = 'w-8 h-8 rounded-full bg-green-500/20 flex items-center justify-center';
+                icon.innerHTML = '<i data-lucide="check" class="w-4 h-4 text-green-500"></i>';
+            }
+            
+            lucide.createIcons();
+            
+            toast.classList.remove('translate-y-20', 'opacity-0');
+            setTimeout(() => {
+                toast.classList.add('translate-y-20', 'opacity-0');
+            }, 3000);
+        }
+
+        function scrollToBooking() {
+            document.getElementById('booking-section').scrollIntoView({ behavior: 'smooth' });
+        }
+
+        function playReel() {
+            showToast('Coming Soon', 'Video reel uploading...');
+        }
+
+        function updateStats() {
+            document.getElementById('stat-bookings').textContent = state.bookings.filter(b => b.status !== 'cancelled').length;
+        }
+
+        function refreshData() {
+            showToast('Refreshed', 'Dashboard data updated');
+            renderAdminDashboard();
+        }
+
+        function blockDateRange() {
+            const date = prompt('Enter date to block (YYYY-MM-DD):');
+            if (date) {
+                state.blockedDates.push(date);
+                showToast('Blocked', `Date ${date} blocked successfully`);
+            }
+        }
+
+        function setWorkingHours() {
+            showToast('Settings', 'Working hours configuration opened');
+        }
+
+        function importCalendar() {
+            showToast('Import', 'Calendar sync initiated');
+        }
+
+        function renderAdminCalendar() {
+            // Simplified admin calendar view
+            const container = document.getElementById('admin-calendar');
+            container.innerHTML = '<div class="col-span-7 text-center py-8 text-gray-500">Calendar management interface loaded</div>';
+        }
+
+        function viewBooking(id) {
+            showToast('Booking #' + id, 'Detailed view opened in modal');
+        }
+
+        function toggleMobileMenu() {
+            // Mobile menu toggle implementation
+            showToast('Menu', 'Mobile menu toggled');
+        }
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', () => {
+            renderCalendar();
+            lucide.createIcons();
+            
+            // Simulate live stats updates
+            setInterval(() => {
+                const views = parseInt(document.getElementById('stat-views').textContent.replace(',', ''));
+                if (Math.random() > 0.7) {
+                    document.getElementById('stat-views').textContent = (views + 1).toLocaleString();
+                }
+            }, 5000);
+        });
+
+        // GSAP Animations
+        if (typeof gsap !== 'undefined') {
+            gsap.registerPlugin(ScrollTrigger);
+            
+            gsap.from(".booking-card", {
+                scrollTrigger: {
+                    trigger: ".booking-card",
+                    start: "top 80%",
+                },
+                y: 50,
+                opacity: 0,
+                duration: 0.8,
+                stagger: 0.2,
+                ease: "power3.out"
+            });
+        }
+    </script>
+</body>
+</html>
